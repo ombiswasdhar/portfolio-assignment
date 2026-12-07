@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
 import { Layers, Grid3X3, LayoutList, Maximize2, Minimize2, ExternalLink, ZoomIn, ArrowUp, X } from 'lucide-react'
 import projectCardsImg from '../assets/work/project_cards.jpg'
@@ -623,39 +624,69 @@ const getProjectGallery = (project) => {
 }
 
 export default function ContentsSection() {
-  const [activeProject, setActiveProject] = React.useState(null)
-  const [activeImageZoom, setActiveImageZoom] = React.useState(null)
-  const [isFullscreen, setIsFullscreen] = React.useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
   const [hoveredCardId, setHoveredCardId] = React.useState(null)
+  const savedScrollYRef = React.useRef(null)
+  const wasProjectOpenRef = React.useRef(false)
 
-  // Track browser native fullscreen state
-  React.useEffect(() => {
-    const handleFsChange = () => {
-      setIsFullscreen(!!document.fullscreenElement)
-    }
-    document.addEventListener('fullscreenchange', handleFsChange)
-    return () => document.removeEventListener('fullscreenchange', handleFsChange)
-  }, [])
+  const activeProjectId = React.useMemo(() => {
+    const params = new URLSearchParams(location.search)
+    return params.get('project')
+  }, [location.search])
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {})
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {})
-      }
-    }
-  }
+  const activeProject = React.useMemo(
+    () => projectsData.find((p) => p.id === activeProjectId) || null,
+    [activeProjectId]
+  )
 
   const handleOpenProject = (project) => {
-    setActiveProject(project)
+    if (!project) return
+    savedScrollYRef.current = window.scrollY || window.pageYOffset || 0
+    const nextParams = new URLSearchParams(location.search)
+    nextParams.set('project', project.id)
+    nextParams.delete('zoom')
+    navigate(`${location.pathname}?${nextParams.toString()}${location.hash}`, {
+      state: {
+        ...(location.state && typeof location.state === 'object' ? location.state : {}),
+        fromPortfolio: true,
+      },
+    })
+  }
+
+  const handleSelectProject = (newProject) => {
+    if (!newProject) return
+    const nextParams = new URLSearchParams(location.search)
+    nextParams.set('project', newProject.id)
+    nextParams.delete('zoom')
+    navigate(`${location.pathname}?${nextParams.toString()}${location.hash}`, {
+      replace: true,
+      state: location.state,
+    })
   }
 
   const handleCloseProject = () => {
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {})
     }
-    setActiveProject(null)
+    const routerState =
+      location.state && typeof location.state === 'object' ? location.state : null
+    const currentParams = new URLSearchParams(location.search)
+
+    if (routerState?.fromPortfolio) {
+      // Pop back once if at modal level, or twice if a zoomed image entry is also on top
+      const stepsBack = routerState.fromProjectModal && currentParams.has('zoom') ? -2 : -1
+      navigate(stepsBack)
+      return
+    }
+
+    currentParams.delete('project')
+    currentParams.delete('zoom')
+    const remainingSearch = currentParams.toString()
+    const targetHash = location.hash || '#work'
+    navigate(`${location.pathname}${remainingSearch ? `?${remainingSearch}` : ''}${targetHash}`, {
+      replace: true,
+    })
   }
 
   const [disclaimerRef, isDisclaimerVisible] = useScrollReveal({ threshold: 0.1, rootMargin: '0px 0px -40px 0px' })
@@ -665,21 +696,42 @@ export default function ContentsSection() {
   const [handwritingKey, setHandwritingKey] = React.useState(0)
   const handwritingTriggerRef = React.useRef(null)
 
+  useBodyScrollLock(Boolean(activeProject))
+
+  // Restore exact homepage scroll position on both desktop and mobile after closing modal (via Back button or Close)
   React.useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        if (activeImageZoom) {
-          setActiveImageZoom(null)
-        } else if (activeProject) {
-          handleCloseProject()
+    if (activeProject) {
+      if (savedScrollYRef.current === null) {
+        savedScrollYRef.current = window.scrollY || window.pageYOffset || 0
+      }
+      wasProjectOpenRef.current = true
+      return
+    }
+
+    if (wasProjectOpenRef.current) {
+      wasProjectOpenRef.current = false
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {})
+      }
+      const targetScrollY = savedScrollYRef.current
+      savedScrollYRef.current = null
+      if (typeof targetScrollY === 'number') {
+        const restoreScroll = () => {
+          const currentY = window.scrollY || window.pageYOffset || 0
+          if (Math.abs(currentY - targetScrollY) > 1) {
+            const htmlEl = document.documentElement
+            const prevBehavior = htmlEl.style.scrollBehavior
+            htmlEl.style.scrollBehavior = 'auto'
+            window.scrollTo({ top: targetScrollY, left: 0, behavior: 'instant' })
+            htmlEl.style.scrollBehavior = prevBehavior
+          }
         }
+        restoreScroll()
+        const rafId = window.requestAnimationFrame(restoreScroll)
+        return () => window.cancelAnimationFrame(rafId)
       }
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [activeProject, activeImageZoom])
-
-  useBodyScrollLock(!!(activeProject || activeImageZoom))
+  }, [activeProject])
 
   const scrollToWorks = (e) => {
     e.preventDefault()
@@ -930,7 +982,7 @@ export default function ContentsSection() {
           project={activeProject}
           onClose={handleCloseProject}
           allProjects={projectsData}
-          onSelectProject={(newProject) => setActiveProject(newProject)}
+          onSelectProject={handleSelectProject}
         />
       )}
     </div>

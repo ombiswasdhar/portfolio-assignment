@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Maximize2, Minimize2, ExternalLink, ChevronLeft, ChevronRight, ArrowLeft, Sparkles } from 'lucide-react'
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 import { isLocalHost } from './ContentsSection'
 import PlayStaplesStoreView from './PlayStaplesStoreView'
+import OniCardIsometricAnimation from './OniCardIsometricAnimation'
 
 // Project challenge copy for each case study
 const PROJECT_STORIES = {
@@ -78,13 +80,84 @@ export default function ProjectCaseStudyModal({
   allProjects = [],
   onSelectProject,
 }) {
+  const location = useLocation()
+  const navigate = useNavigate()
   const isPlayStaplesStore = isLocalHost && project?.id === 'playstaples-pt2'
-  const [activeZoomImage, setActiveZoomImage] = useState(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [activeTab, setActiveTab] = useState(isPlayStaplesStore ? 'website' : 'story')
   const scrollContainerRef = useRef(null)
+  const isClosingZoomRef = useRef(false)
+  const isClosingModalRef = useRef(false)
 
   useBodyScrollLock(true)
+
+  // Build the image gallery grid for the right column
+  const images = React.useMemo(
+    () =>
+      project?.previewPhotos && project.previewPhotos.length > 0
+        ? project.previewPhotos
+        : project?.thumbnail
+        ? [project.thumbnail]
+        : [],
+    [project]
+  )
+
+  const zoomParam = React.useMemo(() => {
+    const params = new URLSearchParams(location.search)
+    return params.get('zoom')
+  }, [location.search])
+
+  const activeZoomImage = React.useMemo(() => {
+    if (zoomParam === null) return null
+    const idx = Number(zoomParam)
+    if (Number.isInteger(idx) && idx >= 0 && idx < images.length) {
+      return images[idx]
+    }
+    return null
+  }, [zoomParam, images])
+
+  useEffect(() => {
+    isClosingZoomRef.current = false
+  }, [zoomParam])
+
+  useEffect(() => {
+    isClosingModalRef.current = false
+  }, [project?.id])
+
+  const openZoomImage = (idx) => {
+    const nextParams = new URLSearchParams(location.search)
+    nextParams.set('zoom', String(idx))
+    navigate(`${location.pathname}?${nextParams.toString()}${location.hash}`, {
+      state: {
+        ...(location.state && typeof location.state === 'object' ? location.state : {}),
+        fromProjectModal: true,
+      },
+    })
+  }
+
+  const closeZoomImage = () => {
+    if (isClosingZoomRef.current) return
+    isClosingZoomRef.current = true
+    const routerState =
+      location.state && typeof location.state === 'object' ? location.state : null
+    if (routerState?.fromProjectModal) {
+      navigate(-1)
+      return
+    }
+    const nextParams = new URLSearchParams(location.search)
+    nextParams.delete('zoom')
+    const searchStr = nextParams.toString()
+    navigate(`${location.pathname}${searchStr ? `?${searchStr}` : ''}${location.hash}`, {
+      replace: true,
+      state: location.state,
+    })
+  }
+
+  const handleCloseSafely = () => {
+    if (isClosingModalRef.current) return
+    isClosingModalRef.current = true
+    onClose?.()
+  }
 
   useEffect(() => {
     setActiveTab(isPlayStaplesStore ? 'website' : 'story')
@@ -112,9 +185,9 @@ export default function ProjectCaseStudyModal({
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         if (activeZoomImage) {
-          setActiveZoomImage(null)
+          closeZoomImage()
         } else {
-          onClose()
+          handleCloseSafely()
         }
       } else if (e.key === 'ArrowLeft' && !activeZoomImage) {
         handlePrevProject()
@@ -152,11 +225,6 @@ export default function ProjectCaseStudyModal({
   const handleNextProject = () => {
     if (nextProject && onSelectProject) onSelectProject(nextProject)
   }
-
-  // Build the image gallery grid for the right column
-  const images = (project.previewPhotos && project.previewPhotos.length > 0)
-    ? project.previewPhotos
-    : [project.thumbnail]
 
   // TRIONN grid arrangement: Full width (col-span-2) for sequential case study boards, or staggered for photo sets
   const getItemSpan = (index) => {
@@ -200,7 +268,7 @@ export default function ProjectCaseStudyModal({
       {/* TOP FLOATING CONTROLS BAR (FROSTED GLASS LIGHT DESIGN) */}
       <div className="sticky top-0 z-50 w-full px-4 sm:px-8 lg:px-14 py-3 bg-white/80 backdrop-blur-xl border-b border-black/10 flex items-center justify-between shadow-[0_2px_15px_rgba(0,0,0,0.03)] gap-3 flex-wrap">
         <button
-          onClick={onClose}
+          onClick={handleCloseSafely}
           type="button"
           className="inline-flex items-center gap-2 text-xs font-fredoka font-semibold tracking-wider uppercase text-neutral-600 hover:text-neutral-950 transition-colors cursor-pointer"
         >
@@ -280,7 +348,7 @@ export default function ProjectCaseStudyModal({
           </button>
 
           <button
-            onClick={onClose}
+            onClick={handleCloseSafely}
             type="button"
             className="w-8 h-8 rounded-full bg-black/5 hover:bg-[#E84A4A] hover:text-white text-neutral-700 flex items-center justify-center transition-colors cursor-pointer border border-black/10 shadow-xs"
             title="Close (Esc)"
@@ -295,7 +363,7 @@ export default function ProjectCaseStudyModal({
       {isPlayStaplesStore && activeTab === 'website' ? (
         <div className="relative z-10 w-full max-w-[1700px] mx-auto px-2 sm:px-6 lg:px-10 py-3 sm:py-6 flex-1 flex flex-col">
           <div className="w-full rounded-2xl overflow-hidden border-2 border-black/20 shadow-[0_16px_50px_rgba(0,0,0,0.12)] bg-white flex flex-col min-h-[85vh]">
-            <PlayStaplesStoreView isEmbedded={true} onClose={onClose} />
+            <PlayStaplesStoreView isEmbedded={true} onClose={handleCloseSafely} />
           </div>
         </div>
       ) : (
@@ -472,6 +540,11 @@ export default function ProjectCaseStudyModal({
                 </a>
               </div>
             )}
+            {project.id === 'business-cards' && (
+              <div className="col-span-2 relative h-[300px] sm:h-[380px] lg:h-[460px] overflow-hidden rounded-2xl border border-black/10 shadow-[0_4px_20px_rgba(0,0,0,0.08)]">
+                <OniCardIsometricAnimation />
+              </div>
+            )}
             {images.map((imgSrc, idx) => {
               const spanClass = getItemSpan(idx)
               const isSeamless = project.id === 'playstaples' || project.id === 'playstaples-pt2' || project.id === 'aureaus'
@@ -484,7 +557,7 @@ export default function ProjectCaseStudyModal({
                       ? 'w-full relative cursor-pointer block leading-none overflow-hidden m-0 p-0 border-0'
                       : `${spanClass} relative rounded-2xl overflow-hidden bg-white border border-black/10 shadow-[0_4px_20px_rgba(0,0,0,0.05)] cursor-pointer`
                   }`}
-                  onClick={() => setActiveZoomImage(imgSrc)}
+                  onClick={() => openZoomImage(idx)}
                 >
                   <img
                     src={imgSrc}
@@ -521,10 +594,10 @@ export default function ProjectCaseStudyModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[120] bg-black/95 backdrop-blur-xl flex justify-center p-3 sm:p-6 overflow-y-auto"
-            onClick={() => setActiveZoomImage(null)}
+            onClick={closeZoomImage}
           >
             <button
-              onClick={() => setActiveZoomImage(null)}
+              onClick={closeZoomImage}
               className="fixed top-4 right-4 z-[130] p-2.5 rounded-full bg-black/80 hover:bg-[#E84A4A] text-white transition-colors cursor-pointer border border-white/20 shadow-xl"
               title="Close (Esc)"
               aria-label="Close zoom"

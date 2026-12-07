@@ -118,6 +118,9 @@ export function unlockBodyScroll() {
     }
 
     const wasPositionFixed = document.body.style.position === 'fixed'
+    const htmlEl = document.documentElement
+    const prevScrollBehavior = htmlEl.style.scrollBehavior
+    htmlEl.style.scrollBehavior = 'auto'
 
     document.documentElement.style.overflow = ''
     document.documentElement.style.overscrollBehavior = ''
@@ -131,9 +134,12 @@ export function unlockBodyScroll() {
     document.body.style.paddingRight = ''
     document.body.removeAttribute('data-modal-open')
 
-    if (wasPositionFixed) {
+    const currentScrollY = window.scrollY || window.pageYOffset || 0
+    if (wasPositionFixed || Math.abs(currentScrollY - savedScrollY) > 1) {
       window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' })
     }
+
+    htmlEl.style.scrollBehavior = prevScrollBehavior
   }
 }
 

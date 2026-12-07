@@ -161,7 +161,7 @@ export default function Nav() {
           navigationScrollRef.current = null
         }, 300)
         window.scrollTo({ top: 0, behavior: 'smooth' })
-        window.history.pushState(null, '', '/')
+        window.history.replaceState(window.history.state, '', '/')
         setScrollSection('home')
       } else {
         navigate('/')
@@ -190,7 +190,7 @@ export default function Nav() {
           navigationScrollRef.current = null
         }, 300)
         el.scrollIntoView({ behavior: 'smooth' })
-        window.history.pushState(null, '', `/#${item.id}`)
+        window.history.replaceState(window.history.state, '', `/#${item.id}`)
         setScrollSection(item.id)
       }
     } else {
@@ -226,7 +226,7 @@ export default function Nav() {
               if (location.pathname === '/') {
                 e.preventDefault()
                 window.scrollTo({ top: 0, behavior: 'smooth' })
-                window.history.pushState(null, '', '/')
+                window.history.replaceState(window.history.state, '', '/')
                 setScrollSection('home')
               }
             }}
