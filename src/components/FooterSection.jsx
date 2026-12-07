@@ -62,6 +62,46 @@ const FOOTER_COMPACT_CSS = `
   }
   #footer .kwf .kwf-word {
     margin-top: clamp(16px, 1.8cqw, 26px);
+    clip-path: inset(-4% 100% -4% 0);
+    transition: clip-path 1.05s cubic-bezier(0.22, 1, 0.36, 1) 140ms;
+    will-change: clip-path;
+  }
+  #footer .kwf.kwf-shown .kwf-word {
+    clip-path: inset(-4% 0% -4% 0);
+  }
+  #footer .kwf .kwf-tile {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: clip-path;
+  }
+  #footer .kwf.kwf-shown .kwf-tile {
+    clip-path: inset(0 0% 0 0);
+  }
+  #footer .kwf .kwf-l {
+    transform: none;
+    transition: none;
+  }
+  #footer .kwf .kwf-fade {
+    opacity: 0;
+    transform: translateX(-14px);
+    transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--kwf-d, 0ms);
+  }
+  #footer .kwf.kwf-shown .kwf-fade {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #footer .kwf .kwf-tile,
+    #footer .kwf .kwf-word {
+      clip-path: none;
+      transition: none;
+    }
+    #footer .kwf .kwf-fade {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
   #footer .kwf .kwf-bar {
     margin-top: clamp(12px, 1.25cqw, 18px);
