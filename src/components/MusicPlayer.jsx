@@ -17,6 +17,64 @@ import sunflowerCover from '/sunflower_cover.jpg'
 const SUNFLOWER_COVER_URL =
   'https://a5.mzstatic.com/us/r1000/0/Music125/v4/4b/30/2c/4b302cb6-7a14-5464-4e97-0577e9d0be49/18UMGIM82277.rgb.jpg'
 
+const DESKTOP_AUTO_HIDE_MS = 2500
+
+function VinylDisc({ track, isPlaying, isLightBackground }) {
+  return (
+    <>
+      <div
+        className={`w-full h-full rounded-full overflow-hidden relative border ${
+          isLightBackground
+            ? 'border-black/20 shadow-[0_2px_10px_rgba(0,0,0,0.2)]'
+            : 'border-white/30 shadow-[0_2px_10px_rgba(0,0,0,0.8)]'
+        } will-change-transform`}
+        style={{
+          animation: 'music-disc-spin 6s linear infinite',
+          animationPlayState: isPlaying ? 'running' : 'paused',
+        }}
+      >
+        {/* Cover Art Surface */}
+        <img
+          src={track.cover}
+          onError={(e) => {
+            e.currentTarget.src = SUNFLOWER_COVER_URL
+          }}
+          alt={`${track.title} CD Disc`}
+          className="w-full h-full object-cover select-none pointer-events-none"
+        />
+
+        {/* Holographic Iridescent Sheen */}
+        <div
+          className="absolute inset-0 rounded-full pointer-events-none mix-blend-screen opacity-35"
+          style={{
+            background:
+              'conic-gradient(from 45deg, transparent 0deg, rgba(255,100,100,0.3) 45deg, rgba(255,255,120,0.35) 90deg, rgba(120,255,180,0.3) 135deg, rgba(120,220,255,0.35) 180deg, transparent 225deg, rgba(255,120,255,0.3) 270deg, transparent 360deg)',
+          }}
+        />
+
+        {/* Concentric Vinyl Grooves */}
+        <div className="absolute inset-0 rounded-full border border-black/35 pointer-events-none" />
+        <div className="absolute inset-1 rounded-full border border-white/15 pointer-events-none" />
+
+        {/* Polycarbonate Center Spindle Hub */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-neutral-200 via-neutral-100 to-neutral-300 border border-neutral-400/80 shadow-inner flex items-center justify-center">
+          <div className="w-1.5 h-1.5 rounded-full bg-black border border-neutral-500/50" />
+        </div>
+      </div>
+
+      {/* Glowing Active Note Indicator Badge */}
+      {isPlaying && (
+        <span className="absolute -top-1 -right-1 z-20 flex h-3.5 w-3.5 items-center justify-center">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DE2020] opacity-75" />
+          <span className="relative inline-flex rounded-full h-3 w-3 bg-[#DE2020] text-[8px] font-bold text-white items-center justify-center leading-none">
+            ♫
+          </span>
+        </span>
+      )}
+    </>
+  )
+}
+
 export default function MusicPlayer() {
   const {
     isPlaying,
@@ -56,9 +114,60 @@ export default function MusicPlayer() {
   const [isPastHero, setIsPastHero] = useState(false)
   const [showVolumeSlider, setShowVolumeSlider] = useState(false)
   const [showAppleMusic, setShowAppleMusic] = useState(false)
+  const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false)
 
   const notchRef = useRef(null)
   const appleMusicRef = useRef(null)
+  const autoHideTimerRef = useRef(null)
+  const isHoveringDesktopRef = useRef(false)
+  const showAppleMusicRef = useRef(false)
+
+  const clearAutoHideTimer = () => {
+    if (autoHideTimerRef.current) {
+      clearTimeout(autoHideTimerRef.current)
+      autoHideTimerRef.current = null
+    }
+  }
+
+  const scheduleDesktopCollapse = () => {
+    clearAutoHideTimer()
+    autoHideTimerRef.current = setTimeout(() => {
+      autoHideTimerRef.current = null
+      if (!isHoveringDesktopRef.current && !showAppleMusicRef.current) {
+        setShowVolumeSlider(false)
+        setIsDesktopSidebarOpen(false)
+      }
+    }, DESKTOP_AUTO_HIDE_MS)
+  }
+
+  const handleDesktopDiscHover = () => {
+    setIsDesktopSidebarOpen(true)
+    if (!isHoveringDesktopRef.current) {
+      scheduleDesktopCollapse()
+    }
+  }
+
+  const handleDesktopSidebarEnter = () => {
+    isHoveringDesktopRef.current = true
+    clearAutoHideTimer()
+    setIsDesktopSidebarOpen(true)
+  }
+
+  const handleDesktopSidebarLeave = () => {
+    isHoveringDesktopRef.current = false
+    scheduleDesktopCollapse()
+  }
+
+  useEffect(() => {
+    showAppleMusicRef.current = showAppleMusic
+    if (!showAppleMusic && isDesktopSidebarOpen && !isHoveringDesktopRef.current) {
+      scheduleDesktopCollapse()
+    }
+  }, [showAppleMusic, isDesktopSidebarOpen])
+
+  useEffect(() => {
+    return () => clearAutoHideTimer()
+  }, [])
 
   // Close Apple Music popup when clicking outside on the background or pressing Escape
   useEffect(() => {
@@ -113,16 +222,23 @@ export default function MusicPlayer() {
       const scroll = window.scrollY
       setScrollY(scroll)
 
+      let pastHero = scroll > 380
       if (location.pathname !== '/') {
-        setIsPastHero(true)
+        pastHero = true
       } else {
         const heroEl = document.getElementById('hero') || document.querySelector('section')
         if (heroEl) {
           const rect = heroEl.getBoundingClientRect()
-          setIsPastHero(rect.bottom < 140 || scroll > 380)
-        } else {
-          setIsPastHero(scroll > 380)
+          pastHero = rect.bottom < 140 || scroll > 380
         }
+      }
+      setIsPastHero(pastHero)
+      if (!pastHero) {
+        clearAutoHideTimer()
+        isHoveringDesktopRef.current = false
+        setIsDesktopSidebarOpen(false)
+        setShowVolumeSlider(false)
+        setShowAppleMusic(false)
       }
 
       // Dynamic Background Detection: probe whether notch is over a light background
@@ -223,52 +339,7 @@ export default function MusicPlayer() {
             tabIndex={0}
             aria-label={isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
           >
-            {/* Spinning CD Disc */}
-            <div
-              className={`w-full h-full rounded-full overflow-hidden relative border ${isLightBackground ? 'border-black/20 shadow-[0_2px_8px_rgba(0,0,0,0.2)]' : 'border-white/30 shadow-[0_2px_8px_rgba(0,0,0,0.8)]'} will-change-transform`}
-              style={{
-                animation: 'music-disc-spin 6s linear infinite',
-                animationPlayState: isPlaying ? 'running' : 'paused',
-              }}
-            >
-              {/* Cover Art Surface */}
-              <img
-                src={track.cover}
-                onError={(e) => {
-                  e.currentTarget.src = SUNFLOWER_COVER_URL
-                }}
-                alt={`${track.title} CD Disc`}
-                className="w-full h-full object-cover select-none pointer-events-none"
-              />
-
-              {/* Holographic Iridescent Sheen */}
-              <div
-                className="absolute inset-0 rounded-full pointer-events-none mix-blend-screen opacity-35"
-                style={{
-                  background:
-                    'conic-gradient(from 45deg, transparent 0deg, rgba(255,100,100,0.3) 45deg, rgba(255,255,120,0.35) 90deg, rgba(120,255,180,0.3) 135deg, rgba(120,220,255,0.35) 180deg, transparent 225deg, rgba(255,120,255,0.3) 270deg, transparent 360deg)',
-                }}
-              />
-
-              {/* Concentric Vinyl Grooves */}
-              <div className="absolute inset-0 rounded-full border border-black/35 pointer-events-none" />
-              <div className="absolute inset-1 rounded-full border border-white/15 pointer-events-none" />
-
-              {/* Polycarbonate Center Spindle Hub */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-neutral-200 via-neutral-100 to-neutral-300 border border-neutral-400/80 shadow-inner flex items-center justify-center">
-                <div className="w-1.5 h-1.5 rounded-full bg-black border border-neutral-500/50" />
-              </div>
-            </div>
-
-            {/* Glowing Active Note Indicator Badge */}
-            {isPlaying && (
-              <span className="absolute -top-1 -right-1 z-20 flex h-3.5 w-3.5 items-center justify-center">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DE2020] opacity-75" />
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#DE2020] text-[8px] font-bold text-white items-center justify-center leading-none">
-                  ♫
-                </span>
-              </span>
-            )}
+            <VinylDisc track={track} isPlaying={isPlaying} isLightBackground={isLightBackground} />
           </div>
 
           {/* 2. Track Info & Dynamic Equalizer */}
@@ -349,12 +420,9 @@ export default function MusicPlayer() {
       </div>
 
       {/* ========================================================================= */}
-      {/* DESKTOP SCREEN: VERTICAL NOTCH / DOCK (Fixed Left Edge after scrolling)  */}
-      {/* "Like the mobile version but on the left side vertically + Apple Music"   */}
-      {/* ========================================================================= */}
-      {/* ========================================================================= */}
-      {/* DESKTOP SCREEN: LEFT EDGE DYNAMIC NOTCH (Stuck to screen on left side)   */}
-      {/* Physical silhouette with inverted fillet wings connecting to screen edge  */}
+      {/* DESKTOP SCREEN: LEFT EDGE DISC HANDLE + HOVER-EXPAND VERTICAL NOTCH      */}
+      {/* Normally only the rotating CD disc sits outside; full sidebar pops out   */}
+      {/* on hover and tucks back in after a few seconds                           */}
       {/* ========================================================================= */}
       <div
         className={`hidden md:flex fixed left-0 top-1/2 -translate-y-1/2 z-50 select-none items-center pointer-events-none transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
@@ -365,10 +433,49 @@ export default function MusicPlayer() {
         role="region"
         aria-label="Desktop Vertical Music Player Notch"
       >
+        {/* 0. Collapsed Resting Dock: Rotating CD Disc Outside on Left Edge */}
+        <div
+          onMouseEnter={handleDesktopDiscHover}
+          onClick={togglePlay}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              togglePlay()
+            }
+          }}
+          title={isPlaying ? `${track.title} — Click to pause, hover to expand` : `${track.title} — Click to play, hover to expand`}
+          aria-label={`Music player handle (${track.title})`}
+          className={`absolute left-0 top-1/2 -translate-y-1/2 h-[56px] pl-1.5 pr-2.5 rounded-r-full border-y border-r flex items-center justify-center cursor-pointer transition-all duration-300 ease-out ${
+            isLightBackground
+              ? 'bg-white/95 border-black/15 shadow-[0_8px_24px_rgba(0,0,0,0.16)]'
+              : 'bg-black/95 border-white/20 shadow-[0_12px_30px_rgba(0,0,0,0.85)]'
+          } ${
+            !isDesktopSidebarOpen && isPastHero
+              ? 'translate-x-0 opacity-100 scale-100 pointer-events-auto'
+              : '-translate-x-6 opacity-0 scale-90 pointer-events-none'
+          }`}
+        >
+          <div className="relative w-10 h-10 shrink-0 active:scale-90 transition-transform">
+            <VinylDisc track={track} isPlaying={isPlaying} isLightBackground={isLightBackground} />
+          </div>
+        </div>
+
+        {/* 1 & 2 Wrapper: Expanded Vertical Sidebar + Apple Music Card */}
+        <div
+          onMouseEnter={handleDesktopSidebarEnter}
+          onMouseLeave={handleDesktopSidebarLeave}
+          className={`flex items-center transition-all duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            isDesktopSidebarOpen && isPastHero
+              ? 'translate-x-0 opacity-100 pointer-events-auto'
+              : '-translate-x-full opacity-0 pointer-events-none'
+          }`}
+        >
         {/* 1. Left Edge Physical Notch Silhouette & Content */}
         <div
           ref={notchRef}
-          className="relative select-none pointer-events-auto transition-transform duration-300 ease-out"
+          className="relative select-none transition-transform duration-300 ease-out"
           style={{ width: '64px', height: '380px' }}
         >
           {/* Notch Physical Silhouette SVG with Inverted Fillet Wings connecting seamlessly to left screen edge */}
@@ -420,51 +527,7 @@ export default function MusicPlayer() {
               tabIndex={0}
               aria-label={isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
             >
-              <div
-                className={`w-full h-full rounded-full overflow-hidden relative border ${
-                  isLightBackground
-                    ? 'border-black/20 shadow-[0_2px_10px_rgba(0,0,0,0.2)]'
-                    : 'border-white/30 shadow-[0_2px_10px_rgba(0,0,0,0.8)]'
-                } will-change-transform`}
-                style={{
-                  animation: 'music-disc-spin 6s linear infinite',
-                  animationPlayState: isPlaying ? 'running' : 'paused',
-                }}
-              >
-                <img
-                  src={track.cover}
-                  onError={(e) => {
-                    e.currentTarget.src = SUNFLOWER_COVER_URL
-                  }}
-                  alt={`${track.title} CD Disc`}
-                  className="w-full h-full object-cover select-none pointer-events-none"
-                />
-                {/* Holographic Iridescent Sheen */}
-                <div
-                  className="absolute inset-0 rounded-full pointer-events-none mix-blend-screen opacity-35"
-                  style={{
-                    background:
-                      'conic-gradient(from 45deg, transparent 0deg, rgba(255,100,100,0.3) 45deg, rgba(255,255,120,0.35) 90deg, rgba(120,255,180,0.3) 135deg, rgba(120,220,255,0.35) 180deg, transparent 225deg, rgba(255,120,255,0.3) 270deg, transparent 360deg)',
-                  }}
-                />
-                {/* Concentric Vinyl Grooves */}
-                <div className="absolute inset-0 rounded-full border border-black/35 pointer-events-none" />
-                <div className="absolute inset-1 rounded-full border border-white/15 pointer-events-none" />
-                {/* Polycarbonate Center Spindle Hub */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-neutral-200 via-neutral-100 to-neutral-300 border border-neutral-400/80 shadow-inner flex items-center justify-center">
-                  <div className="w-1.5 h-1.5 rounded-full bg-black border border-neutral-500/50" />
-                </div>
-              </div>
-
-              {/* Glowing Active Note Indicator Badge */}
-              {isPlaying && (
-                <span className="absolute -top-1 -right-1 z-20 flex h-3.5 w-3.5 items-center justify-center">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DE2020] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-3 w-3 bg-[#DE2020] text-[8px] font-bold text-white items-center justify-center leading-none">
-                    ♫
-                  </span>
-                </span>
-              )}
+              <VinylDisc track={track} isPlaying={isPlaying} isLightBackground={isLightBackground} />
             </div>
 
             {/* (2) Track Details & Animated Equalizer */}
@@ -628,7 +691,7 @@ export default function MusicPlayer() {
         {showAppleMusic && (
           <div
             ref={appleMusicRef}
-            className={`pointer-events-auto ml-2 w-[295px] rounded-2xl p-2.5 border transition-all duration-300 ease-out origin-left animate-fadeIn ${
+            className={`ml-2 w-[295px] rounded-2xl p-2.5 border transition-all duration-300 ease-out origin-left animate-fadeIn ${
               isLightBackground
                 ? 'bg-white/95 border-black/15 shadow-[0_20px_50px_rgba(0,0,0,0.18)] backdrop-blur-2xl text-neutral-900'
                 : 'bg-[#0E0E14]/95 border-white/20 shadow-[0_25px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl text-white'
@@ -687,6 +750,7 @@ export default function MusicPlayer() {
             </div>
           </div>
         )}
+        </div>
       </div>
     </>
   )
