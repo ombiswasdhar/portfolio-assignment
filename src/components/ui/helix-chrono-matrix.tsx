@@ -80,9 +80,9 @@ export function HelixChronoMatrix({
     const initTopology = useCallback((width: number, height: number) => {
         const rings: FiberRing[] = [];
         const isMobileCanvas = width < 768;
-        // Reduce rendering load significantly on lowPower mode to fix mobile lag
-        const ringCount = (lowPower || isMobileCanvas) ? 5 : 18;
-        const pointsPerRing = (lowPower || isMobileCanvas) ? 25 : 80;
+        // Higher vertex resolution paired with closed quadratic Bezier curves eliminates blocky corners
+        const ringCount = (lowPower || isMobileCanvas) ? 8 : 16;
+        const pointsPerRing = (lowPower || isMobileCanvas) ? 56 : 96;
 
         for (let r = 0; r < ringCount; r++) {
             const progress = r / ringCount;
@@ -115,7 +115,7 @@ export function HelixChronoMatrix({
 
         // Initialize moving particles along the lines
         const particles: Particle[] = [];
-        const particleCount = (lowPower || isMobileCanvas) ? 6 : 24;
+        const particleCount = (lowPower || isMobileCanvas) ? 10 : 22;
         for (let i = 0; i < particleCount; i++) {
             particles.push({
                 ringIndex: Math.floor(Math.random() * ringCount),
@@ -139,12 +139,12 @@ export function HelixChronoMatrix({
         const resizeObserver = new ResizeObserver((entries) => {
             for (const entry of entries) {
                 const rect = entry.contentRect;
-                // Large high-DPI canvases are expensive to repaint every frame.
-                const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                // Keep integer DPR up to 2x so strokes stay crisp and anti-aliased on Retina/mobile screens.
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
                 dimensionsRef.current = { width: rect.width, height: rect.height };
-                canvas.width = Math.floor(rect.width * dpr);
-                canvas.height = Math.floor(rect.height * dpr);
+                canvas.width = Math.round(rect.width * dpr);
+                canvas.height = Math.round(rect.height * dpr);
                 canvas.style.width = `${rect.width}px`;
                 canvas.style.height = `${rect.height}px`;
 
@@ -181,28 +181,23 @@ export function HelixChronoMatrix({
         let time = 0;
         let lastFrameTime = 0;
         let isInView = true;
-        let isScrolling = false;
-        let scrollTimeout = 0;
-        const isMobileCanvas = canvas.width / (window.devicePixelRatio || 1) < 768;
-        const frameInterval = 1000 / ((lowPower || isMobileCanvas) ? 20 : 30);
 
         const scheduleRender = () => {
-            if (!animId && isRunning && isInView && !isScrolling && !document.hidden) {
+            if (!animId && isRunning && isInView && !document.hidden) {
                 animId = requestAnimationFrame(render);
             }
         };
 
         const render = (now: number) => {
             animId = 0;
-            if (!isRunning || !isInView || isScrolling || document.hidden) return;
+            if (!isRunning || !isInView || document.hidden) return;
 
-            if (now - lastFrameTime < frameInterval) {
-                scheduleRender();
-                return;
-            }
+            // Delta-time normalized step at native display refresh rate (no artificial FPS lock or scroll freeze)
+            const dt = lastFrameTime ? Math.min((now - lastFrameTime) / 1000, 0.05) : 1 / 60;
             lastFrameTime = now;
+            const dt60 = dt * 60;
 
-            time += 0.012;
+            time += 0.72 * dt;
             const { width, height } = dimensionsRef.current;
             const pointer = pointerRef.current;
             const rings = ringsRef.current;
@@ -210,20 +205,16 @@ export function HelixChronoMatrix({
             const trans = topologyTransitionRef.current;
 
             if (trans.progress < 1) {
-                trans.progress = Math.min(1, trans.progress + 0.05);
+                trans.progress = Math.min(1, trans.progress + 0.05 * dt60);
             }
 
             // Silky smooth mouse interpolation (Lerp)
-            pointer.x += (pointer.targetX - pointer.x) * 0.1;
-            pointer.y += (pointer.targetY - pointer.y) * 0.1;
+            const pointerLerp = Math.min(1, 0.1 * dt60);
+            pointer.x += (pointer.targetX - pointer.x) * pointerLerp;
+            pointer.y += (pointer.targetY - pointer.y) * pointerLerp;
 
             const isDark = document.documentElement.classList.contains('dark') || isDarkMode;
             const bgColor = isDark ? '#090a0f' : '#f8fafc';
-            const strokeBase = lineColor === 'red'
-                ? '220, 38, 38'
-                : lineColor === 'soft-red'
-                    ? '248, 113, 113'
-                    : (isDark ? '255, 255, 255' : '15, 23, 42');
 
             if (transparentBg) {
                 ctx.save();
@@ -237,114 +228,137 @@ export function HelixChronoMatrix({
 
             const centerX = width / 2;
             const centerY = height / 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.shadowBlur = 0;
+
+            const getModePos = (mode: TopologyMode, theta: number, ringRadius: number, ringYOffset: number, harmonicOffset: number) => {
+                let x = Math.cos(theta) * ringRadius;
+                const z = Math.sin(theta) * ringRadius;
+                let y = ringYOffset;
+
+                if (mode === 'DOUBLE_HELIX') {
+                    y += Math.sin(theta * 2 + time * 2 + harmonicOffset) * 45;
+                } else if (mode === 'NEURAL_STRATA') {
+                    x += Math.sin(y * 0.02 + time * 1.5) * 35;
+                    y += Math.cos(theta * 3 + time) * 30;
+                } else {
+                    x *= 1 + Math.sin(theta * 4 + time * 1.2) * 0.15;
+                    y += Math.sin(x * 0.008 + time * 2) * 50;
+                }
+                return { x, y, z };
+            };
+
+            const easeProgress = trans.progress < 0.5
+                ? 2 * trans.progress * trans.progress
+                : -1 + (4 - 2 * trans.progress) * trans.progress;
+            const waveLerp = Math.min(1, 0.1 * dt60);
 
             // Render fibers
             for (let rIdx = 0; rIdx < rings.length; rIdx++) {
                 const ring = rings[rIdx];
-                ring.angle += ring.rotationSpeed;
+                ring.angle += ring.rotationSpeed * dt60;
 
                 const points = ring.points;
                 const numPoints = points.length;
-
-                ctx.beginPath();
-                let firstProjX = 0;
-                let firstProjY = 0;
                 let avgExcitation = 0;
 
                 for (let pIdx = 0; pIdx < numPoints; pIdx++) {
                     const pt = points[pIdx];
                     const theta = (pIdx / numPoints) * Math.PI * 2 + ring.angle;
 
-                    const getPos = (mode: TopologyMode) => {
-                        let x = Math.cos(theta) * ring.radius;
-                        let z = Math.sin(theta) * ring.radius;
-                        let y = ring.yOffset;
+                    let x3D: number;
+                    let y3D: number;
+                    let z3D: number;
 
-                        if (mode === 'DOUBLE_HELIX') {
-                            y += Math.sin(theta * 2 + time * 2 + ring.harmonicOffset) * 45;
-                        } else if (mode === 'NEURAL_STRATA') {
-                            x += Math.sin(y * 0.02 + time * 1.5) * 35;
-                            y += Math.cos(theta * 3 + time) * 30;
-                        } else {
-                            x *= 1 + Math.sin(theta * 4 + time * 1.2) * 0.15;
-                            y += Math.sin(x * 0.008 + time * 2) * 50;
-                        }
-                        return { x, y, z };
-                    };
-
-                    const posFrom = getPos(trans.from);
-                    const posTo = getPos(trans.to);
-                    const easeProgress = trans.progress < 0.5
-                        ? 2 * trans.progress * trans.progress
-                        : -1 + (4 - 2 * trans.progress) * trans.progress;
-
-                    const x3D = posFrom.x + (posTo.x - posFrom.x) * easeProgress;
-                    const y3D = posFrom.y + (posTo.y - posFrom.y) * easeProgress;
-                    const z3D = posFrom.z + (posTo.z - posFrom.z) * easeProgress;
+                    if (trans.progress >= 1 || trans.from === trans.to) {
+                        const pos = getModePos(trans.to, theta, ring.radius, ring.yOffset, ring.harmonicOffset);
+                        x3D = pos.x;
+                        y3D = pos.y;
+                        z3D = pos.z;
+                    } else {
+                        const posFrom = getModePos(trans.from, theta, ring.radius, ring.yOffset, ring.harmonicOffset);
+                        const posTo = getModePos(trans.to, theta, ring.radius, ring.yOffset, ring.harmonicOffset);
+                        x3D = posFrom.x + (posTo.x - posFrom.x) * easeProgress;
+                        y3D = posFrom.y + (posTo.y - posFrom.y) * easeProgress;
+                        z3D = posFrom.z + (posTo.z - posFrom.z) * easeProgress;
+                    }
 
                     const fov = 600;
                     const cameraDist = 550;
                     const scale = fov / (cameraDist + z3D);
 
-                    const projX = centerX + x3D * scale;
-                    const projY = centerY + (y3D + pt.vy) * scale;
+                    pt.x = centerX + x3D * scale;
+                    pt.y = centerY + (y3D + pt.vy) * scale;
 
                     // Automatic continuous excitation wave synchronized with rotation
-                    // A traveling harmonic wave moving along the 3D spiral ribbons
                     const wavePhase = theta * 2.0 - time * 2.4 + ring.harmonicOffset;
-                    const travelingWave = (Math.sin(wavePhase) + 1) * 0.5; // 0 to 1
-                    // Foreground prominence: ribbons closer to the viewer glow more intensely
-                    const zProminence = Math.max(0, (z3D + ring.radius) / (2 * ring.radius)); // 0 (back) to 1 (front)
+                    const travelingWave = (Math.sin(wavePhase) + 1) * 0.5;
+                    const zProminence = Math.max(0, (z3D + ring.radius) / (2 * ring.radius));
                     const autoExcitation = Math.pow(travelingWave, 1.4) * (0.35 + zProminence * 0.65);
 
                     // Fluid vertical undulating wave
                     const waveTargetVy = Math.sin(theta * 1.5 + time * 1.8 + ring.harmonicOffset) * 6 * zProminence;
-                    pt.vy += (waveTargetVy - pt.vy) * 0.1;
+                    pt.vy += (waveTargetVy - pt.vy) * waveLerp;
                     pt.excitation = autoExcitation;
                     avgExcitation += pt.excitation;
-
-                    if (pIdx === 0) {
-                        firstProjX = projX;
-                        firstProjY = projY;
-                        ctx.moveTo(projX, projY);
-                    } else {
-                        ctx.lineTo(projX, projY);
-                    }
                 }
 
-                ctx.lineTo(firstProjX, firstProjY);
+                // Draw closed C1-smooth quadratic Bezier midpoint spline instead of angular polygon segments
+                ctx.beginPath();
+                const lastPt = points[numPoints - 1];
+                const firstPt = points[0];
+                ctx.moveTo((lastPt.x + firstPt.x) * 0.5, (lastPt.y + firstPt.y) * 0.5);
+
+                for (let pIdx = 0; pIdx < numPoints; pIdx++) {
+                    const curr = points[pIdx];
+                    const next = points[(pIdx + 1) % numPoints];
+                    ctx.quadraticCurveTo(
+                        curr.x,
+                        curr.y,
+                        (curr.x + next.x) * 0.5,
+                        (curr.y + next.y) * 0.5
+                    );
+                }
+                ctx.closePath();
 
                 avgExcitation /= numPoints;
-                const depthAlpha = 0.25 + (rIdx / rings.length) * 0.45;
-                // Continuous luminous glow intensity driven automatically by rotation & excitation
                 const ringGlow = Math.min(1, 0.45 + avgExcitation * 0.55);
 
                 if (lineColor === 'red' || lineColor === 'soft-red') {
                     const r = lineColor === 'red' ? 239 : 251;
                     const g = lineColor === 'red' ? 68 : 113;
                     const b = lineColor === 'red' ? 68 : 133;
+                    const coreWidth = 1.2 + ringGlow * 1.4;
 
-                    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${Math.min(1, 0.4 + ringGlow * 0.6)})`;
-                    ctx.lineWidth = 1.2 + ringGlow * 1.4;
-                    ctx.shadowColor = `rgba(${r}, ${g}, ${b}, ${0.45 + ringGlow * 0.55})`;
-                    ctx.shadowBlur = Math.round(5 + ringGlow * 12);
+                    // Fast layered halo pass (replaces expensive CPU shadowBlur)
+                    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${0.1 + ringGlow * 0.12})`;
+                    ctx.lineWidth = coreWidth * 2.8;
+                    ctx.stroke();
+
+                    ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${Math.min(1, 0.42 + ringGlow * 0.58)})`;
+                    ctx.lineWidth = coreWidth;
+                    ctx.stroke();
                 } else {
+                    const coreWidth = 1.0 + ringGlow * 1.2;
                     ctx.strokeStyle = isDark
-                        ? `rgba(255, 255, 255, ${Math.min(1, 0.4 + ringGlow * 0.6)})`
-                        : `rgba(0, 0, 0, ${Math.min(1, 0.4 + ringGlow * 0.6)})`;
-                    ctx.lineWidth = 1.0 + ringGlow * 1.2;
-                    ctx.shadowColor = isDark ? 'rgba(255, 255, 255, 0.5)' : 'rgba(0, 0, 0, 0.25)';
-                    ctx.shadowBlur = Math.round(4 + ringGlow * 8);
-                }
+                        ? `rgba(255, 255, 255, ${0.1 + ringGlow * 0.1})`
+                        : `rgba(15, 23, 42, ${0.08 + ringGlow * 0.08})`;
+                    ctx.lineWidth = coreWidth * 2.6;
+                    ctx.stroke();
 
-                ctx.stroke();
-                ctx.shadowBlur = 0;
+                    ctx.strokeStyle = isDark
+                        ? `rgba(255, 255, 255, ${Math.min(1, 0.42 + ringGlow * 0.58)})`
+                        : `rgba(0, 0, 0, ${Math.min(1, 0.42 + ringGlow * 0.58)})`;
+                    ctx.lineWidth = coreWidth;
+                    ctx.stroke();
+                }
             }
 
-            // Render Traveling Points along the Lines with automatic luminous pulse
+            // Render Traveling Points smoothly along the curved fiber points
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
-                p.progress = (p.progress + p.speed + 1) % 1;
+                p.progress = (p.progress + p.speed * dt60 + 1) % 1;
 
                 const ring = rings[p.ringIndex];
                 if (!ring) continue;
@@ -355,52 +369,51 @@ export function HelixChronoMatrix({
                 const pIdx2 = (pIdx1 + 1) % numPoints;
                 const blend = exactIndex - Math.floor(exactIndex);
 
-                const theta1 = (pIdx1 / numPoints) * Math.PI * 2 + ring.angle;
-                const theta2 = (pIdx2 / numPoints) * Math.PI * 2 + ring.angle;
+                const p0 = ring.points[pIdx1];
+                const p1 = ring.points[pIdx2];
+                const projX = p0.x + (p1.x - p0.x) * blend;
+                const projY = p0.y + (p1.y - p0.y) * blend;
 
-                // Simple interpolation for particle positioning
-                const x1 = Math.cos(theta1) * ring.radius;
-                const z1 = Math.sin(theta1) * ring.radius;
-                const x2 = Math.cos(theta2) * ring.radius;
-                const z2 = Math.sin(theta2) * ring.radius;
+                const theta = (exactIndex / numPoints) * Math.PI * 2 + ring.angle;
+                const z3D = Math.sin(theta) * ring.radius;
+                const scale = 600 / (550 + z3D);
 
-                const x3D = x1 + (x2 - x1) * blend;
-                const z3D = z1 + (z2 - z1) * blend;
-                const y3D = ring.yOffset;
-
-                const fov = 600;
-                const cameraDist = 550;
-                const scale = fov / (cameraDist + z3D);
-
-                const projX = centerX + x3D * scale;
-                const projY = centerY + y3D * scale;
-
-                // Automatic rhythmic glowing pulse as particles orbit along the ribbons
                 const particlePulse = (Math.sin(p.progress * Math.PI * 4 + time * 3.2 + p.ringIndex * 1.2) + 1) * 0.5;
+                const coreRadius = (p.size + particlePulse * 0.8) * scale;
 
+                // Soft outer halo disc (no CPU shadowBlur)
                 ctx.beginPath();
-                ctx.arc(projX, projY, (p.size + particlePulse * 0.8) * scale, 0, Math.PI * 2);
-
+                ctx.arc(projX, projY, coreRadius * 2.4, 0, Math.PI * 2);
                 if (lineColor === 'red') {
-                    ctx.fillStyle = particlePulse > 0.35 ? '#ff4d4d' : '#ef4444';
-                    ctx.shadowColor = 'rgba(239, 68, 68, 0.85)';
-                    ctx.shadowBlur = Math.round((6 + particlePulse * 10) * scale);
+                    ctx.fillStyle = `rgba(239, 68, 68, ${0.16 + particlePulse * 0.18})`;
                 } else if (lineColor === 'soft-red') {
-                    ctx.fillStyle = particlePulse > 0.35 ? '#fda4af' : '#fb7185';
-                    ctx.shadowColor = 'rgba(251, 113, 133, 0.85)';
-                    ctx.shadowBlur = Math.round((6 + particlePulse * 10) * scale);
+                    ctx.fillStyle = `rgba(251, 113, 133, ${0.16 + particlePulse * 0.18})`;
                 } else {
-                    ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
-                    ctx.shadowColor = isDark ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.3)';
-                    ctx.shadowBlur = Math.round(5 * scale);
+                    ctx.fillStyle = isDark
+                        ? `rgba(255, 255, 255, ${0.14 + particlePulse * 0.14})`
+                        : `rgba(15, 23, 42, ${0.1 + particlePulse * 0.1})`;
                 }
                 ctx.fill();
 
-                // Soft luminous border outline
+                // Crisp core particle
+                ctx.beginPath();
+                ctx.arc(projX, projY, coreRadius, 0, Math.PI * 2);
+                if (lineColor === 'red') {
+                    ctx.fillStyle = particlePulse > 0.35 ? '#ff4d4d' : '#ef4444';
+                } else if (lineColor === 'soft-red') {
+                    ctx.fillStyle = particlePulse > 0.35 ? '#fda4af' : '#fb7185';
+                } else {
+                    ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+                }
+                ctx.fill();
+
                 ctx.lineWidth = 0.5;
-                ctx.strokeStyle = lineColor === 'red' ? 'rgba(255, 200, 200, 0.7)' : (isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.3)');
+                ctx.strokeStyle = lineColor === 'red'
+                    ? 'rgba(255, 200, 200, 0.7)'
+                    : lineColor === 'soft-red'
+                        ? 'rgba(255, 228, 230, 0.7)'
+                        : (isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.3)');
                 ctx.stroke();
-                ctx.shadowBlur = 0;
             }
 
             scheduleRender();
@@ -409,6 +422,7 @@ export function HelixChronoMatrix({
         const observer = new IntersectionObserver(([entry]) => {
             isInView = entry.isIntersecting;
             if (isInView) {
+                lastFrameTime = 0;
                 scheduleRender();
             } else if (animId) {
                 cancelAnimationFrame(animId);
@@ -417,39 +431,24 @@ export function HelixChronoMatrix({
         });
         observer.observe(canvas);
 
-        const handleScroll = () => {
-            isScrolling = true;
-            if (animId) {
-                cancelAnimationFrame(animId);
-                animId = 0;
-            }
-            window.clearTimeout(scrollTimeout);
-            scrollTimeout = window.setTimeout(() => {
-                isScrolling = false;
+        const handleVisibilityChange = () => {
+            if (!document.hidden) {
                 lastFrameTime = 0;
                 scheduleRender();
-            }, 120);
-        };
-
-        const handleVisibilityChange = () => {
-            if (!document.hidden) scheduleRender();
-            else if (animId) {
+            } else if (animId) {
                 cancelAnimationFrame(animId);
                 animId = 0;
             }
         };
-        document.addEventListener('scroll', handleScroll, { passive: true, capture: true });
         document.addEventListener('visibilitychange', handleVisibilityChange);
         scheduleRender();
 
         return () => {
             if (animId) cancelAnimationFrame(animId);
-            window.clearTimeout(scrollTimeout);
             observer.disconnect();
-            document.removeEventListener('scroll', handleScroll, true);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
         };
-    }, [isRunning, topology, isDarkMode, transparentBg, lineColor]);
+    }, [isRunning, topology, isDarkMode, transparentBg, lineColor, lowPower]);
 
     const handlePointerMove = (e: React.MouseEvent<HTMLDivElement>) => {
         const container = containerRef.current;
