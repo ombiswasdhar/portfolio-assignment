@@ -241,13 +241,6 @@ export default function AugePreloader({
     })
   }, [executeExit])
 
-  // Skip bypass
-  const handleSkip = useCallback(() => {
-    stateRef.current.mediaReady = true
-    stateRef.current.rampComplete = true
-    finishCounterAndExit()
-  }, [finishCounterAndExit])
-
   useEffect(() => {
     // Lock scroll across both mobile (html/body) and desktop
     document.documentElement.style.overflow = 'hidden'
@@ -383,85 +376,139 @@ export default function AugePreloader({
       )
     }
 
-    // 4. Counter Ramp: Crisp, cinematic progression (0 -> 48 -> 88 -> 100)
-    const targetInterim = 87 + Math.floor(Math.random() * 5)
-    const counterObj = { value: 0 }
+    // 4. Real website loading tracker: require >= 50% of eager page images + all Hero images + fonts loaded
+    let fontsLoaded = false
+    let minDurationPassed = false
+    const settledErrorImgs = new WeakSet()
+    const observedImgs = new WeakSet()
 
-    // Multi-phase timeline for the counter count-up
-    const counterTl = gsap.timeline({
-      delay: 0.2,
-      onComplete: () => {
-        state.rampComplete = true
-        if (state.mediaReady) {
-          setTimeout(() => {
-            finishCounterAndExit()
-          }, 120)
-        }
-      }
-    })
+    const minTimer = setTimeout(() => {
+      minDurationPassed = true
+      state.rampComplete = true
+      updateLoadingProgress()
+    }, 1200)
 
-    // Phase 1: 000 to ~045 over 0.6s
-    counterTl.to(counterObj, {
-      value: 45,
-      duration: 0.6,
-      ease: 'power1.out',
-      onUpdate: () => {
-        state.counterValue = counterObj.value
-        if (counterRef.current) {
-          counterRef.current.textContent = String(Math.round(counterObj.value)).padStart(3, '0')
-        }
-      }
-    })
+    const fontGraceTimer = setTimeout(() => {
+      fontsLoaded = true
+      updateLoadingProgress()
+    }, 3500)
 
-    // Phase 2: 045 to targetInterim (~88) over 0.65s
-    counterTl.to(counterObj, {
-      value: targetInterim,
-      duration: 0.65,
-      ease: 'power2.inOut',
-      onUpdate: () => {
-        state.counterValue = counterObj.value
-        if (counterRef.current) {
-          counterRef.current.textContent = String(Math.round(counterObj.value)).padStart(3, '0')
-        }
-      }
-    })
-
-    // 5. Readiness check with responsive timing
-    const checkReadiness = () => {
-      state.mediaReady = true
-      if (state.rampComplete) {
-        setTimeout(() => {
-          finishCounterAndExit()
-        }, 80)
-      }
-    }
-
-    if (document.readyState === 'complete') {
-      setTimeout(checkReadiness, 500)
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready
+        .then(() => {
+          clearTimeout(fontGraceTimer)
+          fontsLoaded = true
+          updateLoadingProgress()
+        })
+        .catch(() => {
+          fontsLoaded = true
+          updateLoadingProgress()
+        })
     } else {
-      window.addEventListener('load', () => setTimeout(checkReadiness, 300), { once: true })
-      setTimeout(checkReadiness, 1000)
+      fontsLoaded = true
     }
 
-    // Safety fallback: guaranteed unblock after 2.4s under ANY device stalls
-    const safetyTimer = setTimeout(() => {
-      handleSkip()
-    }, 2400)
+    const displayCounter = (targetValue) => {
+      if (state.counterCompleting || state.counterComplete || state.exited) return
+      const nextVal = Math.max(state.counterValue, targetValue)
+      if (Math.abs(nextVal - state.counterValue) < 0.5) return
 
-    // Keyboard listener for skip & prevent background scrolling on desktop
+      gsap.to(state, {
+        counterValue: nextVal,
+        duration: 0.35,
+        ease: 'power2.out',
+        overwrite: 'auto',
+        onUpdate: () => {
+          if (counterRef.current && !state.counterCompleting) {
+            counterRef.current.textContent = String(Math.round(state.counterValue)).padStart(3, '0')
+          }
+        },
+      })
+    }
+
+    const attachImgListeners = (imgs) => {
+      imgs.forEach((img) => {
+        if (observedImgs.has(img)) return
+        observedImgs.add(img)
+        if (!img.complete) {
+          img.addEventListener('load', updateLoadingProgress, { once: true })
+          img.addEventListener(
+            'error',
+            () => {
+              settledErrorImgs.add(img)
+              updateLoadingProgress()
+            },
+            { once: true }
+          )
+        }
+      })
+    }
+
+    function updateLoadingProgress() {
+      if (state.counterCompleting || state.counterComplete || state.exited) return
+
+      const allImgs = Array.from(document.querySelectorAll('img'))
+      const eagerImgs = allImgs.filter((img) => img.loading !== 'lazy')
+      attachImgListeners(eagerImgs)
+
+      const heroEl = document.getElementById('hero')
+      const heroImgs = heroEl ? Array.from(heroEl.querySelectorAll('img')) : []
+      attachImgListeners(heroImgs)
+
+      const settledEager = eagerImgs.filter((img) => img.complete || settledErrorImgs.has(img)).length
+      const settledHero = heroImgs.filter((img) => img.complete || settledErrorImgs.has(img)).length
+
+      const eagerRatio = eagerImgs.length > 0 ? settledEager / eagerImgs.length : 1
+      const heroRatio = heroImgs.length > 0 ? settledHero / heroImgs.length : 1
+
+      // Drive the visual 000..094 progress from actual loaded page resources & fonts
+      const realProgress = eagerRatio * 0.55 + heroRatio * 0.3 + (fontsLoaded ? 0.15 : 0)
+      const displayPct = Math.min(94, Math.max(8, Math.round(realProgress * 94)))
+      displayCounter(displayPct)
+
+      // Gate reveal until at least 50% of eager website assets, all Hero assets, and fonts have loaded
+      const hasHalfWebsiteLoaded = eagerRatio >= 0.5 && heroRatio >= 1 && fontsLoaded
+      if (hasHalfWebsiteLoaded) {
+        state.mediaReady = true
+        if (minDurationPassed) {
+          finishCounterAndExit()
+        }
+      }
+    }
+
+    // Re-evaluate periodically while assets mount/stream in across routes & sections
+    const progressPollTimer = setInterval(updateLoadingProgress, 120)
+    const initialScanRaf = requestAnimationFrame(updateLoadingProgress)
+
+    // Watch window load event too
+    const onWindowLoad = () => updateLoadingProgress()
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', onWindowLoad, { once: true })
+    }
+
+    // Long stall fallback (12s) only if offline or blocked CDN stalls permanently
+    const safetyTimer = setTimeout(() => {
+      state.mediaReady = true
+      state.rampComplete = true
+      finishCounterAndExit()
+    }, 12000)
+
+    // Prevent background scrolling keys while loading screen is active
     const handleKeyDown = (e) => {
-      const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']
+      const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Space']
       if (scrollKeys.includes(e.code)) {
         e.preventDefault()
-      }
-      if (e.code === 'Space' || e.code === 'Escape') {
-        handleSkip()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
 
     return () => {
+      clearTimeout(minTimer)
+      clearTimeout(fontGraceTimer)
       clearTimeout(safetyTimer)
+      clearInterval(progressPollTimer)
+      cancelAnimationFrame(initialScanRaf)
+      window.removeEventListener('load', onWindowLoad)
       window.removeEventListener('keydown', handleKeyDown)
       if (scrollBlockersRef.current.preventScroll) {
         window.removeEventListener('touchmove', scrollBlockersRef.current.preventScroll)
@@ -472,20 +519,19 @@ export default function AugePreloader({
       }
       unlockScroll()
       if (state.glitchTimer) clearTimeout(state.glitchTimer)
-      counterTl.kill()
+      gsap.killTweensOf(state)
       entranceTl.kill()
     }
-  }, [finishCounterAndExit, handleSkip, scrambleText, triggerBandGlitch, portfolioText, unlockScroll])
+  }, [finishCounterAndExit, scrambleText, triggerBandGlitch, portfolioText, unlockScroll])
 
   if (isDone) return null
 
   return (
     <div
       ref={containerRef}
-      onClick={handleSkip}
-      className="fixed inset-0 z-[99999] overflow-hidden select-none touch-none overscroll-none cursor-pointer"
+      className="fixed inset-0 z-[99999] overflow-hidden select-none touch-none overscroll-none cursor-default"
       style={{ touchAction: 'none', overscrollBehavior: 'none' }}
-      aria-label="Loading site. Tap anywhere to enter immediately."
+      aria-label="Loading portfolio"
       role="status"
     >
       {/* 1. Backdrop with White Dotted Grid */}
