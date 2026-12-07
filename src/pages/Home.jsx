@@ -9,6 +9,7 @@ import MarqueeBar from '../components/MarqueeBar'
 import ContentsSection from '../components/ContentsSection'
 import PaperStoreSection from '../components/PaperStoreSection'
 import CVSection from '../components/CVSection'
+import FooterSection from '../components/FooterSection'
 import ScrollProgressBar from '../components/ScrollProgressBar'
 import ConstellationGrid from '@/components/ui/constellation-grid'
 
@@ -82,6 +83,7 @@ export default function Home() {
         <ContentsSection />
         <PaperStoreSection />
         <CVSection />
+        <FooterSection />
       </main>
     </div>
   )
