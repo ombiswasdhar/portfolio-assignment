@@ -199,6 +199,60 @@ export default function CVSection() {
     setPinnedCard(prev => (prev === null ? 'philosophy' : null))
   }
 
+  const renderActionButtons = (wrapperClassName) => (
+    <div className={wrapperClassName}>
+      <button
+        type="button"
+        onClick={handleCopyEmail}
+        className="group w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-neutral-900/80 border border-white/15 text-xs font-fredoka font-medium text-neutral-300 hover:text-white hover:border-red-500/50 hover:bg-neutral-800 transition-all active:scale-95 shadow-md cursor-pointer min-h-[40px] md:min-h-[38px] whitespace-nowrap"
+        title="Copy Email Address (ombiswasatwork@gmail.com)"
+      >
+        <span>{copiedEmail ? '✓ Copied!' : 'Copy Email'}</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={handlePrint}
+        className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-neutral-900/80 border border-white/15 text-xs font-fredoka font-medium text-neutral-300 hover:text-white hover:border-red-500/50 hover:bg-neutral-800 transition-all active:scale-95 shadow-md cursor-pointer min-h-[40px] md:min-h-[38px] whitespace-nowrap"
+        title="Print Professional CV or Save as PDF"
+      >
+        <Printer className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+        <span>Print</span>
+      </button>
+
+      <a
+        href={cvFullFrame}
+        download="Om_Biswas_Creative_CV_Poster.png"
+        className="group w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-neutral-900/80 border border-white/15 text-xs font-fredoka font-medium text-neutral-300 hover:text-white hover:border-white/30 hover:bg-neutral-800 transition-all active:scale-95 shadow-md cursor-pointer min-h-[40px] md:min-h-[38px] whitespace-nowrap"
+        title="Download illustrated creative bulletin poster (PNG)"
+      >
+        <span>Creative Poster</span>
+        <span className="text-neutral-400 group-hover:text-white transition-colors">↓</span>
+      </a>
+
+      <button
+        type="button"
+        onClick={() => setIsPreviewOpen(true)}
+        className="group w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-neutral-900/90 border border-white/20 text-xs font-fredoka font-medium text-neutral-200 hover:text-white hover:border-red-500/50 hover:bg-neutral-800 transition-all active:scale-95 shadow-md cursor-pointer min-h-[40px] md:min-h-[38px] whitespace-nowrap"
+        title="Preview Professional CV"
+      >
+        <Eye className="w-3.5 h-3.5 text-neutral-400 group-hover:text-white transition-colors shrink-0" />
+        <span>Preview CV</span>
+      </button>
+
+      <a
+        href="/Om_Biswas_Professional_CV.pdf"
+        download="Om_Biswas_Professional_CV.pdf"
+        className="col-span-2 w-full md:w-auto group inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 md:py-2 rounded-full bg-[#BA1F1F] hover:bg-red-600 text-white text-xs font-fredoka font-bold tracking-wide shadow-[0_4px_16px_rgba(186,31,31,0.5)] hover:shadow-[0_6px_24px_rgba(186,31,31,0.75)] hover:scale-[1.02] md:hover:scale-105 active:scale-95 transition-all min-h-[42px] md:min-h-[38px] cursor-pointer whitespace-nowrap"
+        title="Download Professional ATS-Friendly CV (PDF)"
+      >
+        <FileDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform shrink-0" />
+        <span>Download Professional CV</span>
+        <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-black/30 text-white/95">PDF</span>
+      </a>
+    </div>
+  )
+
   return (
     <section
       id="cv"
@@ -218,7 +272,7 @@ export default function CVSection() {
         }`}
       >
         {/* ================= SECTION HEADER & ACTION BUTTONS ================= */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 max-w-[920px] mx-auto mb-5 md:mb-8">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-0 md:gap-4 max-w-[920px] mx-auto mb-5 md:mb-8">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
             <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-fredoka font-semibold uppercase tracking-widest bg-white/5 border border-white/10 text-neutral-300">
               Curriculum Vitae
@@ -231,68 +285,8 @@ export default function CVSection() {
             />
           </div>
 
-          {/* Action Bar: Clean 2x2 + full-width CTA grid on mobile, compact inline row on desktop */}
-          <div className="grid grid-cols-2 gap-2.5 w-full max-w-[420px] md:max-w-none md:w-auto md:flex md:items-center md:gap-2.5 md:flex-wrap md:justify-end font-fredoka">
-
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              className="group w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-neutral-900/80 border border-white/15 text-xs font-fredoka font-medium text-neutral-300 hover:text-white hover:border-red-500/50 hover:bg-neutral-800 transition-all active:scale-95 shadow-md cursor-pointer min-h-[40px] md:min-h-[38px] whitespace-nowrap"
-              title="Copy Email Address (ombiswasatwork@gmail.com)"
-            >
-              <span>{copiedEmail ? '✓ Copied!' : 'Copy Email'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-neutral-900/80 border border-white/15 text-xs font-fredoka font-medium text-neutral-300 hover:text-white hover:border-red-500/50 hover:bg-neutral-800 transition-all active:scale-95 shadow-md cursor-pointer min-h-[40px] md:min-h-[38px] whitespace-nowrap"
-              title="Print Professional CV or Save as PDF"
-            >
-              <Printer className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-              <span>Print</span>
-            </button>
-
-            <a
-              href={cvFullFrame}
-              download="Om_Biswas_Creative_CV_Poster.png"
-              className="group w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-neutral-900/80 border border-white/15 text-xs font-fredoka font-medium text-neutral-300 hover:text-white hover:border-white/30 hover:bg-neutral-800 transition-all active:scale-95 shadow-md cursor-pointer min-h-[40px] md:min-h-[38px] whitespace-nowrap"
-              title="Download illustrated creative bulletin poster (PNG)"
-            >
-              <span>Creative Poster</span>
-              <span className="text-neutral-400 group-hover:text-white transition-colors">↓</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setIsPreviewOpen(true)}
-              className="group w-full md:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-neutral-900/90 border border-white/20 text-xs font-fredoka font-medium text-neutral-200 hover:text-white hover:border-red-500/50 hover:bg-neutral-800 transition-all active:scale-95 shadow-md cursor-pointer min-h-[40px] md:min-h-[38px] whitespace-nowrap"
-              title="Preview Professional CV"
-            >
-              <Eye className="w-3.5 h-3.5 text-neutral-400 group-hover:text-white transition-colors shrink-0" />
-              <span>Preview CV</span>
-            </button>
-
-            <a
-              href="/Om_Biswas_Professional_CV.pdf"
-              download="Om_Biswas_Professional_CV.pdf"
-              className="col-span-2 w-full md:w-auto group inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 md:py-2 rounded-full bg-[#BA1F1F] hover:bg-red-600 text-white text-xs font-fredoka font-bold tracking-wide shadow-[0_4px_16px_rgba(186,31,31,0.5)] hover:shadow-[0_6px_24px_rgba(186,31,31,0.75)] hover:scale-[1.02] md:hover:scale-105 active:scale-95 transition-all min-h-[42px] md:min-h-[38px] cursor-pointer whitespace-nowrap"
-              title="Download Professional ATS-Friendly CV (PDF)"
-            >
-              <FileDown className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform shrink-0" />
-              <span>Download Professional CV</span>
-              <span className="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded bg-black/30 text-white/95">PDF</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Mobile Tap-To-Zoom Speech Bubble: placed directly above the CV poster */}
-        <div className="flex justify-center mb-3.5 md:hidden">
-          <ComicTapHintBubble
-            text={bubbleHintText}
-            active={pinnedCard !== null}
-            onClick={handleHintClick}
-          />
+          {/* Desktop Action Bar: stays in top header bar on md+ screens */}
+          {renderActionButtons('hidden md:flex md:items-center md:gap-2.5 md:flex-wrap md:justify-end font-fredoka')}
         </div>
 
         {/* ================= INTERACTIVE BULLETIN POSTER CARD ================= */}
@@ -670,6 +664,9 @@ export default function CVSection() {
             />
           </div>
         </div>
+
+        {/* Mobile Action Bar: Clean 2x2 + full-width CTA grid shifted below the CV poster */}
+        {renderActionButtons('grid grid-cols-2 gap-2.5 w-full max-w-[420px] mx-auto mt-6 md:hidden font-fredoka')}
 
 
 
