@@ -319,7 +319,7 @@ export default function PaperStoreSection() {
     <section
       id="sketchbook"
       data-theme="light"
-      className="w-full relative pt-14 sm:pt-24 md:pt-28 pb-12 sm:pb-24 px-2 xs:px-4 sm:px-8 overflow-hidden select-none flex flex-col items-center justify-between min-h-[580px] xs:min-h-[640px] sm:min-h-[760px] md:min-h-[920px] ca-dotted-grid-bg text-neutral-900 border-b-4 border-black transition-colors duration-500"
+      className="w-full relative pt-14 sm:pt-24 md:pt-28 pb-12 sm:pb-24 px-2 xs:px-4 sm:px-8 overflow-hidden select-none flex flex-col items-center justify-between min-h-[580px] xs:min-h-[640px] sm:min-h-[760px] md:min-h-[920px] ca-dotted-grid-bg text-neutral-900 transition-colors duration-500"
     >
       {/* FEATURED WORKS DOTTED GRID CANVAS PATTERN */}
       <div className="ca-dotted-grid-pattern" aria-hidden="true" />
