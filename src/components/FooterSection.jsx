@@ -37,6 +37,68 @@ const FOOTER_LEGAL = [
   { label: 'Resume', href: '/Om_Biswas_Professional_CV.pdf' },
 ]
 
+const FOOTER_COMPACT_CSS = `
+  #footer .kwf .kwf-in-wrap {
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: clamp(18px, 2cqw, 28px) clamp(18px, 2.2cqw, 32px) clamp(16px, 1.8cqw, 24px);
+  }
+  #footer .kwf .kwf-top {
+    min-height: clamp(58px, 7cqw, 92px);
+  }
+  #footer .kwf .kwf-motto {
+    font-size: clamp(18px, 2.35cqw, 34px);
+  }
+  #footer .kwf .kwf-key {
+    width: clamp(26px, 2.4cqw, 36px);
+    height: clamp(46px, 4.6cqw, 66px);
+  }
+  #footer .kwf .kwf-row {
+    font-size: clamp(10.5px, 1.05cqw, 14px);
+    line-height: 1.25;
+  }
+  #footer .kwf .kwf-col h3 {
+    margin-bottom: 0.75em;
+  }
+  #footer .kwf .kwf-word {
+    margin-top: clamp(16px, 1.8cqw, 26px);
+  }
+  #footer .kwf .kwf-bar {
+    margin-top: clamp(12px, 1.25cqw, 18px);
+    padding: 0.35em 1em;
+    font-size: clamp(9.5px, 0.9cqw, 12px);
+  }
+  #footer .kwf .kwf-copy {
+    font-size: clamp(13px, 1.4cqw, 20px);
+  }
+  @container (max-width: 720px) {
+    #footer .kwf .kwf-in-wrap {
+      padding: 16px;
+    }
+    #footer .kwf .kwf-top {
+      min-height: clamp(56px, 16cqw, 84px);
+    }
+    #footer .kwf .kwf-motto {
+      font-size: clamp(20px, 6cqw, 28px);
+    }
+    #footer .kwf .kwf-row {
+      gap: 18px 16px;
+      font-size: 12px;
+    }
+    #footer .kwf .kwf-col h3 {
+      margin-bottom: 0.6em;
+    }
+    #footer .kwf .kwf-word {
+      margin-top: 18px;
+    }
+    #footer .kwf .kwf-bar {
+      padding: 8px 12px;
+      margin-top: 12px;
+      font-size: 10px;
+    }
+  }
+`
+
 export default function FooterSection() {
   const location = useLocation()
 
@@ -59,6 +121,7 @@ export default function FooterSection() {
 
   return (
     <div id="footer" className="relative z-10 w-full border-t border-white/15 bg-[#120406]">
+      <style>{FOOTER_COMPACT_CSS}</style>
       <KilnWordmarkFooter
         brand="Om Biswas"
         wordmark="om biswas"
