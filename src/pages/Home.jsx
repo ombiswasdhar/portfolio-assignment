@@ -82,6 +82,7 @@ export default function Home() {
         <MarqueeBar direction="right" className="border-t border-black relative z-10" />
         <ContentsSection />
         <PaperStoreSection />
+        <MarqueeBar variant="roles" direction="right" className="border-t border-b border-black relative z-10" />
         <CVSection />
         <FooterSection />
       </main>
