@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import KilnWordmarkFooter from '@/components/ui/kiln-wordmark-footer'
 
@@ -101,6 +101,36 @@ const FOOTER_COMPACT_CSS = `
 
 export default function FooterSection() {
   const location = useLocation()
+  const footerRef = useRef(null)
+  const hasPlayedRef = useRef(false)
+  const [animCycle, setAnimCycle] = useState(0)
+  const [tileIndex, setTileIndex] = useState(0)
+
+  // Reset the footer reveal animation once the user scrolls completely away from the footer
+  useEffect(() => {
+    const el = footerRef.current
+    if (!el || typeof IntersectionObserver !== 'function') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.15) {
+            hasPlayedRef.current = true
+          } else if (!entry.isIntersecting) {
+            const wasShown = hasPlayedRef.current || Boolean(el.querySelector('.kwf-shown'))
+            if (wasShown) {
+              hasPlayedRef.current = false
+              setAnimCycle((prev) => prev + 1)
+            }
+          }
+        }
+      },
+      { threshold: [0, 0.15] }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const handleLinkClick = (_label, href) => {
     if (!href) return
@@ -120,9 +150,10 @@ export default function FooterSection() {
   }
 
   return (
-    <div id="footer" className="relative z-10 w-full border-t border-white/15 bg-[#120406]">
+    <div ref={footerRef} id="footer" className="relative z-10 w-full border-t border-white/15 bg-[#120406]">
       <style>{FOOTER_COMPACT_CSS}</style>
       <KilnWordmarkFooter
+        key={animCycle}
         brand="Om Biswas"
         wordmark="om biswas"
         motto={['Keep upgrading.', 'Keep evolving.']}
@@ -145,7 +176,8 @@ export default function FooterSection() {
         fontSans="'Geist Variable', 'Poppins', system-ui, sans-serif"
         weight={1}
         lens={true}
-        defaultTile={0}
+        defaultTile={tileIndex}
+        onTileChange={setTileIndex}
         onLinkClick={handleLinkClick}
         onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         className="pb-20 md:pb-0"
