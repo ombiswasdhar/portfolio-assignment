@@ -26,7 +26,7 @@ export const TRACKS = [
     cover: '/noble_cover.jpg',
     appleMusicEmbedUrl: 'https://embed.music.apple.com/us/album/noble/1878172174?i=1878172181',
     appleMusicUrl: 'https://music.apple.com/us/album/noble/1878172174?i=1878172181',
-    duration: 45, // Spotlight duration: plays for ~40-45s before transitioning back to Sunflower
+    duration: 185,
   },
 ]
 
@@ -98,16 +98,18 @@ export function MusicProvider({ children }) {
 
     if (!fromAudio || !toAudio) return
 
-    // If starting Noble, reset to beginning (0:00) so the 40-45s experience starts fresh
+    // If returning to a finished track, rewind to 0:00 cleanly so the whole track plays
     if (toTrack === 1) {
       toAudio.currentTime = 0
       nobleAutoTransitionedRef.current = false
       nobleAutoFadingRef.current = false
+    } else if (toAudio.ended || (toAudio.duration && toAudio.currentTime >= toAudio.duration - 0.5)) {
+      toAudio.currentTime = 0
     }
 
     // Immediately sync current time and duration to the active track
     setCurrentTime(toAudio.currentTime || 0)
-    setDuration(toTrack === 1 ? 45 : (toAudio.duration || TRACKS[toTrack].duration))
+    setDuration(Number.isFinite(toAudio.duration) && toAudio.duration > 0 ? toAudio.duration : TRACKS[toTrack].duration)
 
     // CRITICAL: If user explicitly paused music or player is not playing, STAY PAUSED!
     // Never auto-play on scroll if the user clicked pause!
@@ -492,33 +494,21 @@ export function MusicProvider({ children }) {
 
   const handleSunflowerLoadedMetadata = () => {
     if (currentTrackIndexRef.current === 0 && sunflowerAudioRef.current) {
-      setDuration(sunflowerAudioRef.current.duration || TRACKS[0].duration)
+      const realDuration = sunflowerAudioRef.current.duration
+      setDuration(Number.isFinite(realDuration) && realDuration > 0 ? realDuration : TRACKS[0].duration)
     }
   }
 
   const handleNobleTimeUpdate = () => {
     if (currentTrackIndexRef.current === 1 && nobleAudioRef.current) {
-      const cur = nobleAudioRef.current.currentTime
-      setCurrentTime(cur)
-
-      // When Noble plays for ~40-45 seconds (initiating fade at 42s), smoothly crossfade back to Sunflower!
-      if (
-        cur >= 42.0 &&
-        !nobleAutoTransitionedRef.current &&
-        !nobleAutoFadingRef.current &&
-        isPlayingRef.current &&
-        !userPausedRef.current
-      ) {
-        nobleAutoTransitionedRef.current = true
-        nobleAutoFadingRef.current = true
-        crossfadeToTrack(0, 1800) // 1.8s smooth musical crossfade
-      }
+      setCurrentTime(nobleAudioRef.current.currentTime)
     }
   }
 
   const handleNobleLoadedMetadata = () => {
     if (currentTrackIndexRef.current === 1 && nobleAudioRef.current) {
-      setDuration(45)
+      const realDuration = nobleAudioRef.current.duration
+      setDuration(Number.isFinite(realDuration) && realDuration > 0 ? realDuration : TRACKS[1].duration)
     }
   }
 
@@ -547,24 +537,30 @@ export function MusicProvider({ children }) {
       <audio
         ref={sunflowerAudioRef}
         src={TRACKS[0].src}
-        preload="none"
+        preload="metadata"
         playsInline
-        loop
         onTimeUpdate={handleSunflowerTimeUpdate}
         onLoadedMetadata={handleSunflowerLoadedMetadata}
+        onEnded={() => {
+          if (currentTrackIndexRef.current === 0) {
+            if (sunflowerAudioRef.current) sunflowerAudioRef.current.currentTime = 0
+            crossfadeToTrack(1, 1400)
+          }
+        }}
       />
 
       {/* NOBLE Audio Element (Track 1) */}
       <audio
         ref={nobleAudioRef}
         src={TRACKS[1].src}
-        preload="none"
+        preload="metadata"
         playsInline
         onTimeUpdate={handleNobleTimeUpdate}
         onLoadedMetadata={handleNobleLoadedMetadata}
         onEnded={() => {
           if (currentTrackIndexRef.current === 1) {
-            crossfadeToTrack(0, 1800)
+            if (nobleAudioRef.current) nobleAudioRef.current.currentTime = 0
+            crossfadeToTrack(0, 1400)
           }
         }}
       />

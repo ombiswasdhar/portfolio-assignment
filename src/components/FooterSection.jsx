@@ -119,31 +119,46 @@ const FOOTER_COMPACT_CSS = `
   }
   @container (max-width: 720px) {
     #footer .kwf .kwf-in-wrap {
-      padding: 16px;
+      padding: 14px 16px;
     }
     #footer .kwf .kwf-top {
-      min-height: clamp(46px, 13cqw, 68px);
+      min-height: 44px;
+      align-items: center;
     }
     #footer .kwf .kwf-motto {
-      font-size: clamp(18px, 5.5cqw, 26px);
+      font-size: clamp(16px, 5cqw, 22px);
+      line-height: 0.96;
+    }
+    #footer .kwf .kwf-key {
+      width: 26px;
+      height: 42px;
     }
     #footer .kwf .kwf-row {
-      gap: 16px 14px;
-      font-size: 11.5px;
+      gap: 12px 12px;
+      margin-top: 10px;
+      font-size: 11px;
+      line-height: 1.25;
     }
     #footer .kwf .kwf-col h3 {
-      margin-bottom: 0.6em;
+      margin-bottom: 0.35em;
+    }
+    #footer .kwf .kwf-cols {
+      gap: 0.35em 1.1em;
     }
     #footer .kwf .kwf-word {
-      margin-top: 16px;
+      margin-top: 14px;
     }
     #footer .kwf .kwf-bar {
-      padding: 8px 12px;
-      margin-top: 12px;
-      font-size: 10px;
+      padding: 8px 10px;
+      margin-top: 10px;
+      gap: 3px 10px;
+      font-size: 9.5px;
+    }
+    #footer .kwf .kwf-copy {
+      font-size: 12.5px;
     }
     #footer .kwf .kwf-tile ellipse {
-      transform: scale(0.72);
+      transform: scale(0.54);
     }
   }
 `
@@ -199,7 +214,7 @@ export default function FooterSection() {
   }
 
   return (
-    <div ref={sectionRef} id="footer" className="relative z-10 w-full border-t border-white/15 bg-[#120406]">
+    <div ref={sectionRef} id="footer" className="relative z-10 w-full border-t border-white/15 bg-[#120406] pb-20 md:pb-0">
       <style>{FOOTER_COMPACT_CSS}</style>
       <KilnWordmarkFooter
         key={animCycle}
@@ -229,7 +244,6 @@ export default function FooterSection() {
         onTileChange={setTileIndex}
         onLinkClick={handleLinkClick}
         onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="pb-20 md:pb-0"
       />
     </div>
   )
