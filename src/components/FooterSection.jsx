@@ -60,6 +60,9 @@ const FOOTER_COMPACT_CSS = `
   #footer .kwf .kwf-col h3 {
     margin-bottom: 0.65em;
   }
+  #footer .kwf .kwf-addr p {
+    white-space: normal;
+  }
   #footer .kwf .kwf-word {
     margin-top: clamp(14px, 1.4cqw, 22px);
     clip-path: inset(-4% 100% -4% 0);
@@ -223,8 +226,8 @@ export default function FooterSection() {
         motto={['Keep upgrading.', 'Keep evolving.']}
         address={[
           'UI/UX & Product Designer',
-          '↳ Nagpur · Shillong, IN',
-          'B.Des · SID Nagpur',
+          'From Shillong, IN',
+          '↳ Studying · Symbiosis (SID), Nagpur',
         ]}
         navigationTitle="Explore"
         navigation={FOOTER_NAVIGATION}
