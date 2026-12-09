@@ -12,6 +12,7 @@ import oniCard2FrontImg from '../assets/work/oni-card-2-front.png'
 import oniCard2BackImg from '../assets/work/oni-card-2-back.png'
 import oniAssignmentFullImg from '../assets/work/oni_assignment_full.jpg'
 import projectPlaystaplesImg from '../assets/work/project_playstaples.png'
+import playStaplesLiveHeroImg from '../assets/work/playstaples/playstaples-live-hero.png'
 import kaaliPeeliHoverImg from '../assets/playstaples/kaali-peeli-hover.png'
 import OniCardIsometricAnimation from './OniCardIsometricAnimation'
 import AureusIsometricAnimation from './AureusIsometricAnimation'
@@ -238,6 +239,9 @@ const baseProjectsData = [
     behanceUrl: 'https://www.behance.net/gallery/249987899/Play-Staples-Ux-Case-Study',
     figmaUrl:
       'https://www.figma.com/design/eHCTRQ3nwpXcfMDtlNUO9Q/PlayStaples--Copy-?node-id=474-5581&t=O1mLutYpZ2gweGkb-0',
+    livePreviewUrl: 'https://playstaples.vercel.app/',
+    livePreviewImage: playStaplesLiveHeroImg,
+    livePreviewAlt: 'PlayStaples live website hero section — Kaali Peeli collectible experience',
   },
   {
     id: 'business-cards',
