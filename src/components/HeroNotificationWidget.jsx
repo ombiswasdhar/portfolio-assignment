@@ -1,41 +1,25 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import {
-  Bell,
-  BookOpen,
-  CheckCheck,
-  ChevronDown,
-  FileText,
-  Sparkles,
-} from 'lucide-react'
+import { Bell, CheckCheck, ChevronDown } from 'lucide-react'
 
 const INITIAL_UPDATES = [
   {
-    id: 'playstaples-demo',
-    title: 'PlayStaples Demo',
-    subtitle: 'Live interactive showcase added',
-    meta: 'New',
+    id: 'playstaples-latest',
+    title: 'PlayStaples',
+    subtitle: 'Latest project — live interactive demo',
     targetId: 'work',
-    icon: Sparkles,
-    accent: true,
   },
   {
     id: 'sketchbook-deck',
     title: 'Digital Sketchbook',
-    subtitle: '87 spreads + custom stickers',
-    meta: 'Interactive',
+    subtitle: '87 spreads & custom sticker deck',
     targetId: 'sketchbook',
-    icon: BookOpen,
-    accent: true,
   },
   {
     id: 'cv-updated',
     title: 'SID Nagpur • B.Des',
     subtitle: 'Open for UI/UX & Product roles',
-    meta: '2026',
     targetId: 'cv',
-    icon: FileText,
-    accent: false,
   },
 ]
 
@@ -124,7 +108,7 @@ export default function HeroNotificationWidget() {
         )}
       </button>
 
-      {/* Folder-Tabbed Notification Drawer matching site obsidian + crimson aesthetic */}
+      {/* White Folder-Tabbed Notification Drawer matching site clean white + crimson accents */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -134,12 +118,12 @@ export default function HeroNotificationWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute left-0 top-full mt-2.5 w-[min(324px,calc(100vw-2rem))] sm:w-[344px] origin-top-left rounded-[20px] bg-[#0B0C11]/95 backdrop-blur-2xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.88),0_0_1px_rgba(255,255,255,0.2)] overflow-hidden"
+            className="absolute left-0 top-full mt-2.5 w-[min(316px,calc(100vw-2rem))] sm:w-[336px] origin-top-left rounded-[20px] bg-white text-neutral-950 border border-black/15 shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden"
           >
             {/* Top Folder Tab Header */}
-            <div className="flex items-stretch justify-between bg-[#151722] pt-1.5 px-1.5 border-b border-white/[0.06]">
+            <div className="flex items-stretch justify-between bg-[#F1F2F6] pt-1.5 px-1.5 border-b border-black/[0.06]">
               <div className="flex items-stretch">
-                <div className="relative px-4 py-2 font-fredoka text-xs sm:text-[13px] font-semibold tracking-wide rounded-t-[13px] bg-[#0B0C11] text-white">
+                <div className="relative px-4 py-2 font-fredoka text-xs sm:text-[13px] font-semibold tracking-wide rounded-t-[13px] bg-white text-neutral-950">
                   <span>Updates</span>
                   <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-[#DE2020]" />
                 </div>
@@ -150,16 +134,15 @@ export default function HeroNotificationWidget() {
                 onClick={() => setIsOpen(false)}
                 aria-label="Close notifications"
                 title="Collapse"
-                className="px-2.5 flex items-center justify-center text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                className="px-2.5 flex items-center justify-center text-neutral-600 hover:text-black transition-colors cursor-pointer"
               >
                 <ChevronDown className="w-4 h-4 rotate-180" />
               </button>
             </div>
 
-            {/* Notification Items List */}
-            <div className="divide-y divide-white/[0.08] px-3.5 py-1">
+            {/* Clean Notification Items List */}
+            <div className="divide-y divide-black/[0.08] px-2 py-1">
               {INITIAL_UPDATES.map((item) => {
-                const Icon = item.icon
                 const isRead = readIds.includes(item.id)
 
                 return (
@@ -167,47 +150,28 @@ export default function HeroNotificationWidget() {
                     key={item.id}
                     type="button"
                     onClick={() => handleItemClick(item)}
-                    className="group/row w-full py-2.5 flex items-center gap-3 text-left transition-colors hover:bg-white/[0.03] -mx-1.5 px-1.5 rounded-xl cursor-pointer"
+                    className="group/row w-full py-2.5 px-2.5 flex flex-col items-start text-left transition-colors hover:bg-neutral-100/80 rounded-xl cursor-pointer"
                   >
-                    {/* Circular Avatar / Icon Pill */}
-                    <div
-                      className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center transition-transform duration-200 group-hover/row:scale-105 ${
-                        item.accent
-                          ? 'bg-[#DE2020]/15 border border-[#DE2020]/40 text-[#FF6B6B]'
-                          : 'bg-white/[0.07] border border-white/12 text-white'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" strokeWidth={2} />
-                    </div>
-
-                    {/* Title & Subtitle */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 w-full">
+                      <span
+                        className={`font-fredoka text-[13px] font-semibold truncate transition-colors ${
+                          isRead
+                            ? 'text-neutral-500'
+                            : 'text-neutral-950 group-hover/row:text-[#DE2020]'
+                        }`}
+                      >
+                        {item.title}
+                      </span>
+                      {!isRead && (
                         <span
-                          className={`font-fredoka text-[13px] font-semibold truncate transition-colors ${
-                            isRead
-                              ? 'text-neutral-300'
-                              : 'text-white group-hover/row:text-[#FF6B6B]'
-                          }`}
-                        >
-                          {item.title}
-                        </span>
-                        {!isRead && (
-                          <span
-                            aria-hidden="true"
-                            className="w-1.5 h-1.5 rounded-full bg-[#DE2020] shrink-0"
-                          />
-                        )}
-                      </div>
-                      <p className="font-fredoka text-[11px] text-neutral-400 truncate leading-snug">
-                        {item.subtitle}
-                      </p>
+                          aria-hidden="true"
+                          className="w-1.5 h-1.5 rounded-full bg-[#DE2020] shrink-0"
+                        />
+                      )}
                     </div>
-
-                    {/* Right-aligned Mono Tag */}
-                    <span className="shrink-0 font-ca-mono text-[10px] tracking-wider uppercase text-neutral-400 group-hover/row:text-white transition-colors tabular-nums">
-                      {item.meta}
-                    </span>
+                    <p className="font-fredoka text-[11px] text-neutral-500 truncate w-full leading-snug">
+                      {item.subtitle}
+                    </p>
                   </button>
                 )
               })}
@@ -215,14 +179,14 @@ export default function HeroNotificationWidget() {
 
             {/* Footer bar when unread items remain */}
             {unreadCount > 0 && (
-              <div className="px-3.5 py-2 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between">
-                <span className="font-fredoka text-[10.5px] text-neutral-400">
-                  {unreadCount} highlight{unreadCount === 1 ? '' : 's'}
+              <div className="px-4 py-2 border-t border-black/[0.08] bg-neutral-50 flex items-center justify-between">
+                <span className="font-fredoka text-[10.5px] text-neutral-500">
+                  {unreadCount} update{unreadCount === 1 ? '' : 's'}
                 </span>
                 <button
                   type="button"
                   onClick={markAllRead}
-                  className="inline-flex items-center gap-1 font-fredoka text-[11px] font-semibold text-[#FF6B6B] hover:text-white transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 font-fredoka text-[11px] font-semibold text-[#DE2020] hover:text-neutral-950 transition-colors cursor-pointer"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                   <span>Mark all read</span>
