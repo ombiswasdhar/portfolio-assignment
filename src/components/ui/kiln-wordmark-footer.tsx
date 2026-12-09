@@ -236,6 +236,7 @@ export type KilnWordmarkFooterProps = {
   onTileChange?: (index: number) => void
   onLinkClick?: (label: string, href?: string) => void
   onBackToTop?: () => void
+  showBackToTop?: boolean
   className?: string
 }
 
@@ -351,6 +352,7 @@ export default function KilnWordmarkFooter({
   onTileChange,
   onLinkClick,
   onBackToTop,
+  showBackToTop = true,
   className = "",
 }: KilnWordmarkFooterProps) {
   const word = (wordmark ?? brand).toLowerCase()
@@ -581,11 +583,19 @@ export default function KilnWordmarkFooter({
               <span key={i}>{line}</span>
             ))}
           </h2>
-          <button type="button" className="kwf-key kwf-fade" style={fade()} aria-label="Back to top" onClick={backToTop}>
-            <svg viewBox="0 0 24 34" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <path d="M12 33V2M2 12 12 2l10 10" />
-            </svg>
-          </button>
+          {showBackToTop ? (
+            <button type="button" className="kwf-key kwf-fade" style={fade()} aria-label="Back to top" onClick={backToTop}>
+              <svg viewBox="0 0 24 34" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <path d="M12 33V2M2 12 12 2l10 10" />
+              </svg>
+            </button>
+          ) : (
+            <div
+              id="footer-arrow-anchor"
+              className="h-6 sm:h-7 w-6 sm:w-7 md:h-10 md:w-10 lg:h-12 lg:w-12 shrink-0 pointer-events-none"
+              aria-hidden="true"
+            />
+          )}
         </div>
 
         <div className="kwf-row">

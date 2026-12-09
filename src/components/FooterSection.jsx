@@ -246,6 +246,7 @@ export default function FooterSection() {
         defaultTile={tileIndex}
         onTileChange={setTileIndex}
         onLinkClick={handleLinkClick}
+        showBackToTop={false}
         onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       />
     </div>

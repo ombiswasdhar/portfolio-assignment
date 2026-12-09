@@ -66,10 +66,31 @@ export default function Hero() {
     const maxHeroY = window.innerHeight - dockMarginBottom - height
     const heroY = Math.min(top, maxHeroY)
 
-    // Smooth continuous interpolation between hero anchor and fixed corner dock
-    const x = left + (dockX - left) * p
-    const y = (heroY - currentScrollY) * (1 - p) + dockY * p
+    // Smooth continuous interpolation between hero anchor, fixed corner dock, and footer top-right slot
+    let x = left + (dockX - left) * p
+    let y = (heroY - currentScrollY) * (1 - p) + dockY * p
     const rot = p * 45
+
+    if (p >= 1) {
+      const footerAnchor = document.getElementById('footer-arrow-anchor')
+      if (footerAnchor) {
+        const fRect = footerAnchor.getBoundingClientRect()
+        const footerLeft = fRect.left + (fRect.width - width) * 0.5
+        const footerTop = fRect.top + (fRect.height - height) * 0.5
+
+        const approachRange = 160
+        const rawFooterProgress = Math.min(
+          1,
+          Math.max(0, (dockY + approachRange - footerTop) / approachRange)
+        )
+        const fp = rawFooterProgress * rawFooterProgress * (3 - 2 * rawFooterProgress)
+
+        x = dockX + (footerLeft - dockX) * fp
+        if (footerTop <= dockY) {
+          y = footerTop
+        }
+      }
+    }
 
     if (arrowBtnRef.current) {
       arrowBtnRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`
