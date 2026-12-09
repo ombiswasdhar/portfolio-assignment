@@ -277,9 +277,23 @@ export default function Nav() {
                   }`}
                   aria-label={item.name}
                 >
-                  <span className="font-myfont text-[21px] sm:text-[23px] md:text-[25px] tracking-wide leading-none pt-1 transition-transform duration-200 group-hover:scale-105">
-                    {item.name}
-                  </span>
+                  {item.id === 'work' ? (
+                    <SparklesText
+                      sparklesCount={4}
+                      colors={
+                        isLightBg && !isActive
+                          ? { first: '#DE2020', second: '#FF758F' }
+                          : { first: '#FFFFFF', second: '#FFA8A8' }
+                      }
+                      className="font-myfont text-[21px] sm:text-[23px] md:text-[25px] tracking-wide leading-none pt-1 transition-transform duration-200 group-hover:scale-105"
+                    >
+                      <span className="px-3">{item.name}</span>
+                    </SparklesText>
+                  ) : (
+                    <span className="font-myfont text-[21px] sm:text-[23px] md:text-[25px] tracking-wide leading-none pt-1 transition-transform duration-200 group-hover:scale-105">
+                      {item.name}
+                    </span>
+                  )}
                 </Link>
               )
             })}
@@ -340,6 +354,14 @@ export default function Nav() {
           {mobileNavItems.map((item) => {
             const isActive = activeSection === item.id
             const Icon = item.icon
+            const iconElement = (
+              <Icon
+                className={`w-[18px] h-[18px] shrink-0 transition-[color,transform] duration-200 ${
+                  isActive ? 'text-white scale-105' : 'text-neutral-400'
+                }`}
+                strokeWidth={isActive ? 2.5 : 2}
+              />
+            )
 
             return (
               <button
@@ -354,12 +376,21 @@ export default function Nav() {
                 aria-label={item.name}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <Icon
-                  className={`w-[18px] h-[18px] shrink-0 transition-[color,transform] duration-200 ${
-                    isActive ? 'text-white scale-105' : 'text-neutral-400'
-                  }`}
-                  strokeWidth={isActive ? 2.5 : 2}
-                />
+                {item.id === 'work' ? (
+                  <SparklesText
+                    sparklesCount={3}
+                    colors={{
+                      first: '#FFFFFF',
+                      second: '#FFA8A8',
+                    }}
+                  >
+                    <span className="inline-flex items-center justify-center p-1">
+                      {iconElement}
+                    </span>
+                  </SparklesText>
+                ) : (
+                  iconElement
+                )}
 
                 {/* Active label floats above the raised tab, like the reference dock. */}
                 <span
