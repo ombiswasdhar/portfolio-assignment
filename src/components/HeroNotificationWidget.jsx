@@ -3,18 +3,15 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   Bell,
   BookOpen,
-  Briefcase,
   CheckCheck,
   ChevronDown,
   FileText,
-  Layers,
   Sparkles,
 } from 'lucide-react'
 
-const INITIAL_NOTIFICATIONS = [
+const INITIAL_UPDATES = [
   {
     id: 'playstaples-demo',
-    tab: 'updates',
     title: 'PlayStaples Demo',
     subtitle: 'Live interactive showcase added',
     meta: 'New',
@@ -23,18 +20,7 @@ const INITIAL_NOTIFICATIONS = [
     accent: true,
   },
   {
-    id: 'sharvari-ngo',
-    tab: 'projects',
-    title: 'Sharvari NGO Site',
-    subtitle: '6-page live Nagpur platform',
-    meta: 'Live',
-    targetId: 'work',
-    icon: Briefcase,
-    accent: false,
-  },
-  {
     id: 'sketchbook-deck',
-    tab: 'updates',
     title: 'Digital Sketchbook',
     subtitle: '87 spreads + custom stickers',
     meta: 'Interactive',
@@ -43,18 +29,7 @@ const INITIAL_NOTIFICATIONS = [
     accent: true,
   },
   {
-    id: 'aureus-melody',
-    tab: 'projects',
-    title: 'Aureus & Melody',
-    subtitle: '3D product & ticketing flows',
-    meta: 'Case Study',
-    targetId: 'featured-works',
-    icon: Layers,
-    accent: false,
-  },
-  {
     id: 'cv-updated',
-    tab: 'updates',
     title: 'SID Nagpur • B.Des',
     subtitle: 'Open for UI/UX & Product roles',
     meta: '2026',
@@ -64,23 +39,12 @@ const INITIAL_NOTIFICATIONS = [
   },
 ]
 
-const TABS = [
-  { id: 'all', label: 'All' },
-  { id: 'projects', label: 'Works' },
-  { id: 'updates', label: 'Updates' },
-]
-
 export default function HeroNotificationWidget() {
   const [isOpen, setIsOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('all')
   const [readIds, setReadIds] = useState([])
   const rootRef = useRef(null)
 
-  const unreadCount = INITIAL_NOTIFICATIONS.length - readIds.length
-  const visibleItems =
-    activeTab === 'all'
-      ? INITIAL_NOTIFICATIONS.slice(0, 4)
-      : INITIAL_NOTIFICATIONS.filter((item) => item.tab === activeTab)
+  const unreadCount = INITIAL_UPDATES.length - readIds.length
 
   useEffect(() => {
     if (!isOpen) return
@@ -110,7 +74,7 @@ export default function HeroNotificationWidget() {
   }
 
   const markAllRead = () => {
-    setReadIds(INITIAL_NOTIFICATIONS.map((item) => item.id))
+    setReadIds(INITIAL_UPDATES.map((item) => item.id))
   }
 
   const handleItemClick = (item) => {
@@ -172,33 +136,13 @@ export default function HeroNotificationWidget() {
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="absolute left-0 top-full mt-2.5 w-[min(324px,calc(100vw-2rem))] sm:w-[344px] origin-top-left rounded-[20px] bg-[#0B0C11]/95 backdrop-blur-2xl border border-white/15 shadow-[0_24px_60px_rgba(0,0,0,0.88),0_0_1px_rgba(255,255,255,0.2)] overflow-hidden"
           >
-            {/* Top Folder Tabs Strip */}
+            {/* Top Folder Tab Header */}
             <div className="flex items-stretch justify-between bg-[#151722] pt-1.5 px-1.5 border-b border-white/[0.06]">
-              <div className="flex items-stretch flex-1 min-w-0">
-                {TABS.map((tab) => {
-                  const isActive = activeTab === tab.id
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`relative flex-1 px-2.5 py-2 font-fredoka text-xs sm:text-[13px] font-semibold tracking-wide transition-colors cursor-pointer rounded-t-[13px] ${
-                        isActive
-                          ? 'bg-[#0B0C11] text-white'
-                          : 'text-neutral-400 hover:text-neutral-200'
-                      }`}
-                    >
-                      <span>{tab.label}</span>
-                      {isActive && (
-                        <motion.span
-                          layoutId="hero-notif-active-bar"
-                          className="absolute bottom-1 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-[#DE2020]"
-                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        />
-                      )}
-                    </button>
-                  )
-                })}
+              <div className="flex items-stretch">
+                <div className="relative px-4 py-2 font-fredoka text-xs sm:text-[13px] font-semibold tracking-wide rounded-t-[13px] bg-[#0B0C11] text-white">
+                  <span>Updates</span>
+                  <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-[#DE2020]" />
+                </div>
               </div>
 
               <button
@@ -214,7 +158,7 @@ export default function HeroNotificationWidget() {
 
             {/* Notification Items List */}
             <div className="divide-y divide-white/[0.08] px-3.5 py-1">
-              {visibleItems.map((item) => {
+              {INITIAL_UPDATES.map((item) => {
                 const Icon = item.icon
                 const isRead = readIds.includes(item.id)
 
