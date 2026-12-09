@@ -156,7 +156,7 @@ export default function Hero() {
       ref={heroRef}
       aria-label="Hero section"
       onMouseMove={handleMouseMove}
-      className="relative w-full bg-[#050507] text-white select-none overflow-hidden pt-20 sm:pt-24 md:pt-28"
+      className="relative w-full bg-[#050507] text-white select-none overflow-hidden pt-[88px] sm:pt-24 md:pt-28"
     >
       {/* Background: NedDev Kinetic Matrix */}
       <div className="absolute inset-0 z-0 overflow-hidden pointer-events-auto">
@@ -181,9 +181,9 @@ export default function Hero() {
         <h1 className="sr-only">OMİs Brain — Om Biswas Portfolio | Visual &amp; Product Designer</h1>
         
         {/* ================= TOP ROW ================= */}
-        {/* 2026 + Top-Left Interactive Notification Bell */}
+        {/* 2026 + Top-Left Interactive Notification Bell (stacks below 2026 on mobile to avoid crowding & clipping) */}
         <div
-          className="absolute left-4 sm:left-6 md:left-[2.29%] top-3 sm:top-4 md:top-[3%] z-40 flex items-center gap-2.5 sm:gap-3.5"
+          className="absolute left-4 sm:left-6 md:left-[2.29%] top-3 sm:top-4 md:top-[3%] z-40 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3.5"
         >
           <span
             className="font-akira font-black text-lg sm:text-2xl md:text-[28px] leading-none tracking-[0.08em] text-white"

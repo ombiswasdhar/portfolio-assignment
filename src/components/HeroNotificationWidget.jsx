@@ -78,7 +78,7 @@ export default function HeroNotificationWidget() {
             : 'Portfolio notifications'
         }
         title="Latest portfolio highlights"
-        className={`group relative w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer border backdrop-blur-md active:scale-95 shadow-[0_6px_18px_rgba(0,0,0,0.45)] ${
+        className={`group relative w-9 h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer border backdrop-blur-md active:scale-95 shadow-[0_6px_18px_rgba(0,0,0,0.45)] ${
           isOpen
             ? 'bg-[#DE2020] border-[#FF6B6B]/60 text-white'
             : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 hover:border-white/30 text-white'
@@ -117,7 +117,7 @@ export default function HeroNotificationWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute left-0 top-full mt-2.5 w-[min(316px,calc(100vw-2rem))] sm:w-[336px] origin-top-left rounded-[20px] bg-white text-neutral-950 border border-black/15 shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden"
+            className="absolute left-0 top-full mt-2.5 w-[min(336px,calc(100vw-2rem))] origin-top-left rounded-[20px] bg-white text-neutral-950 border border-black/15 shadow-[0_24px_60px_rgba(0,0,0,0.65)] overflow-hidden"
           >
             {/* Top Folder Tab Header */}
             <div className="flex items-stretch justify-between bg-[#F1F2F6] pt-1.5 px-1.5 border-b border-black/[0.06]">
