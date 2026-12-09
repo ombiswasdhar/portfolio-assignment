@@ -78,25 +78,30 @@ export default function HeroNotificationWidget() {
             : 'Portfolio notifications'
         }
         title="Latest portfolio highlights"
-        className={`group relative w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer border backdrop-blur-md active:scale-95 ${
+        className={`group relative w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 rounded-xl flex items-center justify-center transition-all duration-200 cursor-pointer border backdrop-blur-md active:scale-95 shadow-[0_6px_18px_rgba(0,0,0,0.45)] ${
           isOpen
-            ? 'bg-[#DE2020] border-[#FF6B6B]/60 text-white shadow-[0_0_20px_rgba(222,32,32,0.55)]'
-            : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 hover:border-[#DE2020]/60 text-white shadow-[0_6px_18px_rgba(0,0,0,0.45)]'
+            ? 'bg-[#DE2020] border-[#FF6B6B]/60 text-white'
+            : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 hover:border-white/30 text-white'
         }`}
       >
-        <Bell
-          className={`w-4 h-4 sm:w-[18px] sm:h-[18px] transition-transform duration-300 ${
-            isOpen ? 'scale-105' : 'group-hover:rotate-12'
-          }`}
-          strokeWidth={2.2}
-        />
+        <motion.span
+          className="inline-flex items-center justify-center origin-top"
+          animate={
+            isOpen
+              ? { rotate: 0, scale: 1.05 }
+              : { rotate: [-14, 14, -14], scale: 1 }
+          }
+          transition={
+            isOpen
+              ? { duration: 0.2 }
+              : { duration: 1.8, ease: 'easeInOut', repeat: Infinity }
+          }
+        >
+          <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px]" strokeWidth={2.2} />
+        </motion.span>
 
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DE2020] text-white font-fredoka font-bold text-[10px] leading-none flex items-center justify-center border-2 border-[#050507] shadow-[0_0_10px_rgba(222,32,32,0.8)]">
-            <span
-              aria-hidden="true"
-              className="animate-ping absolute inset-0 rounded-full bg-[#DE2020] opacity-55"
-            />
+          <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DE2020] text-white font-fredoka font-bold text-[10px] leading-none flex items-center justify-center border-2 border-[#050507]">
             <span className="relative z-10">{unreadCount}</span>
           </span>
         )}
@@ -148,10 +153,8 @@ export default function HeroNotificationWidget() {
                   >
                     <span
                       aria-hidden="true"
-                      className={`mt-[5px] w-2 h-2 rounded-full shrink-0 transition-all ${
-                        isRead
-                          ? 'bg-[#DE2020]/50'
-                          : 'bg-[#DE2020] shadow-[0_0_8px_rgba(222,32,32,0.55)] animate-pulse'
+                      className={`mt-[5px] w-2 h-2 rounded-full shrink-0 transition-opacity ${
+                        isRead ? 'bg-[#DE2020]/45' : 'bg-[#DE2020]'
                       }`}
                     />
                     <div className="flex-1 min-w-0">
