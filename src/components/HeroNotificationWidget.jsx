@@ -144,10 +144,18 @@ export default function HeroNotificationWidget() {
                     key={item.id}
                     type="button"
                     onClick={() => handleItemClick(item)}
-                    className="group/row w-full py-2.5 px-2.5 flex flex-col items-start text-left transition-colors hover:bg-neutral-100/80 rounded-xl cursor-pointer"
+                    className="group/row w-full py-2.5 px-2.5 flex items-start gap-2.5 text-left transition-colors hover:bg-neutral-100/80 rounded-xl cursor-pointer"
                   >
-                    <div className="flex items-center gap-1.5 w-full">
-                      <span
+                    <span
+                      aria-hidden="true"
+                      className={`mt-[5px] w-2 h-2 rounded-full shrink-0 transition-all ${
+                        isRead
+                          ? 'bg-[#DE2020]/50'
+                          : 'bg-[#DE2020] shadow-[0_0_8px_rgba(222,32,32,0.55)] animate-pulse'
+                      }`}
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div
                         className={`font-fredoka text-[13px] font-semibold truncate transition-colors ${
                           isRead
                             ? 'text-neutral-500'
@@ -155,17 +163,11 @@ export default function HeroNotificationWidget() {
                         }`}
                       >
                         {item.title}
-                      </span>
-                      {!isRead && (
-                        <span
-                          aria-hidden="true"
-                          className="w-1.5 h-1.5 rounded-full bg-[#DE2020] shrink-0"
-                        />
-                      )}
+                      </div>
+                      <p className="font-fredoka text-[11px] text-neutral-500 truncate w-full leading-snug">
+                        {item.subtitle}
+                      </p>
                     </div>
-                    <p className="font-fredoka text-[11px] text-neutral-500 truncate w-full leading-snug">
-                      {item.subtitle}
-                    </p>
                   </button>
                 )
               })}
