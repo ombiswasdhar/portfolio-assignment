@@ -438,6 +438,12 @@ export const projectsData = isLocalHost
   ? [...baseProjectsData, ...localOnlyProjectsData]
   : baseProjectsData
 
+const CARD_TITLE_BADGES = {
+  playstaples: { label: 'Live Demo', className: 'bg-white text-neutral-900' },
+  sharvari: { label: 'Live NGO Website', className: 'bg-white text-neutral-900' },
+  'playstaples-pt2': { label: 'Live Store', className: 'bg-amber-400 text-black' },
+}
+
 const getProjectGallery = (project) => {
   if (!project) return { hero: null, secondary: [] }
 
@@ -963,14 +969,11 @@ export default function ContentsSection() {
                   <h3 className="font-akira font-black text-white text-xs sm:text-sm md:text-base tracking-wider uppercase truncate max-w-full">
                     {card.title}
                   </h3>
-                  {card.id === 'sharvari' && (
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white text-neutral-900 font-fredoka font-bold text-[10px] tracking-wider uppercase shadow-xs">
-                      <span>Live NGO Website</span>
-                    </span>
-                  )}
-                  {card.id === 'playstaples-pt2' && (
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-amber-400 text-black font-fredoka font-bold text-[10px] tracking-wider uppercase shadow-xs">
-                      <span>Live Store</span>
+                  {CARD_TITLE_BADGES[card.id] && (
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-fredoka font-bold text-[10px] tracking-wider uppercase shadow-xs ${CARD_TITLE_BADGES[card.id].className}`}
+                    >
+                      <span>{CARD_TITLE_BADGES[card.id].label}</span>
                     </span>
                   )}
                 </div>
