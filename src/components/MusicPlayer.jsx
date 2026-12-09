@@ -134,6 +134,7 @@ export default function MusicPlayer() {
   const [showAppleMusic, setShowAppleMusic] = useState(false)
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false)
 
+  const desktopDockRef = useRef(null)
   const notchRef = useRef(null)
   const appleMusicRef = useRef(null)
   const autoHideTimerRef = useRef(null)
@@ -259,12 +260,21 @@ export default function MusicPlayer() {
         setShowAppleMusic(false)
       }
 
+      // Keep the desktop side disc slightly higher and lift it smoothly above the footer so it never covers footer text
+      const isDesktop = window.innerWidth >= 768
+      let desktopCenterY = window.innerHeight * 0.42
+      const footerEl = document.getElementById('footer')
+      if (isDesktop && footerEl) {
+        const footerTop = footerEl.getBoundingClientRect().top
+        desktopCenterY = Math.min(desktopCenterY, Math.max(96, footerTop - 42))
+      }
+      if (desktopDockRef.current && isDesktop) {
+        desktopDockRef.current.style.top = `${desktopCenterY}px`
+      }
+
       // Dynamic Background Detection: probe whether notch is over a light background
       const lightElements = document.querySelectorAll('[data-theme="light"], .ca-dotted-grid-bg')
-      const isDesktop = window.innerWidth >= 768
-      // Desktop notch is vertically centered: probe at window.innerHeight * 0.5
-      // Mobile notch is at top of screen: probe at 70px
-      const probeY = isDesktop ? window.innerHeight * 0.5 : 70
+      const probeY = isDesktop ? desktopCenterY : 70
 
       let isOverLight = false
       for (let i = 0; i < lightElements.length; i++) {
@@ -443,7 +453,8 @@ export default function MusicPlayer() {
       {/* on hover and tucks back in after a few seconds                           */}
       {/* ========================================================================= */}
       <div
-        className={`hidden md:flex fixed left-0 top-1/2 -translate-y-1/2 z-50 select-none items-center pointer-events-none transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
+        ref={desktopDockRef}
+        className={`hidden md:flex fixed left-0 top-[42%] -translate-y-1/2 z-50 select-none items-center pointer-events-none transition-[transform,translate,opacity] duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
           isPastHero
             ? 'translate-x-0 opacity-100'
             : '-translate-x-full opacity-0'
