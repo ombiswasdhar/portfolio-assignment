@@ -471,29 +471,41 @@ export default function ProjectCaseStudyModal({
 
               {/* Clickable Live Website Hero Preview Box */}
               {project.livePreviewUrl && project.livePreviewImage && (
-                <a
-                  href={project.livePreviewUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group/preview block w-full max-w-md aspect-[16/9] rounded-2xl overflow-hidden border-2 border-neutral-900 bg-white shadow-[0_6px_20px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_28px_rgba(232,74,74,0.2)] hover:border-[#E84A4A] transition-all duration-300 mb-6 cursor-pointer relative"
-                  title={`Visit ${project.livePreviewUrl}`}
-                  aria-label={`Open ${project.title} live website at ${project.livePreviewUrl}`}
-                >
-                  <img
-                    src={project.livePreviewImage}
-                    alt={project.livePreviewAlt || `${project.title} live website hero preview`}
-                    className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover/preview:scale-[1.03]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-black/0 group-hover/preview:bg-black/20 transition-colors duration-300 flex items-end justify-end p-3"
+                <div className="mb-6 w-full max-w-md flex flex-col items-start gap-2.5">
+                  <a
+                    href={project.livePreviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group/preview block w-full aspect-[16/9] rounded-2xl overflow-hidden border-2 border-neutral-900 bg-white shadow-[0_6px_20px_rgba(0,0,0,0.08)] hover:shadow-[0_12px_28px_rgba(232,74,74,0.2)] hover:border-[#E84A4A] transition-all duration-300 cursor-pointer relative"
+                    title={`Visit ${project.livePreviewUrl}`}
+                    aria-label={`Open ${project.title} demo website at ${project.livePreviewUrl}`}
                   >
-                    <span className="opacity-0 group-hover/preview:opacity-100 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-neutral-950 text-[10px] font-fredoka font-bold uppercase tracking-wider shadow-md transition-opacity duration-300">
-                      <span>Visit Website</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </span>
-                  </div>
-                </a>
+                    <img
+                      src={project.livePreviewImage}
+                      alt={project.livePreviewAlt || `${project.title} live website hero preview`}
+                      className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover/preview:scale-[1.03]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-black/0 group-hover/preview:bg-black/20 transition-colors duration-300 flex items-end justify-end p-3"
+                    >
+                      <span className="opacity-0 group-hover/preview:opacity-100 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-neutral-950 text-[10px] font-fredoka font-bold uppercase tracking-wider shadow-md transition-opacity duration-300">
+                        <span>Visit Website</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </span>
+                    </div>
+                  </a>
+                  <a
+                    href={project.livePreviewUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-xs font-fredoka font-bold uppercase tracking-wider text-neutral-950 border-b-2 border-neutral-950 pb-1 hover:text-[#E84A4A] hover:border-[#E84A4A] transition-colors cursor-pointer"
+                    title={`Visit ${project.livePreviewUrl}`}
+                  >
+                    <span>View Demo Website</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
               )}
             </div>
 
