@@ -43,6 +43,7 @@ export interface SparklesTextProps extends React.HTMLAttributes<HTMLSpanElement>
   children: React.ReactNode
   className?: string
   sparklesCount?: number
+  layout?: "scatter" | "ring"
   colors?: {
     first: string
     second: string
@@ -54,32 +55,51 @@ export const SparklesText: React.FC<SparklesTextProps> = ({
   colors = { first: "#BA1F1F", second: "#FFFFFF" },
   className,
   sparklesCount = 6,
+  layout = "scatter",
   ...props
 }) => {
   const [sparkles, setSparkles] = useState<Sparkle[]>([])
 
   useEffect(() => {
-    const generateStar = (): Sparkle => {
-      const starX = `${Math.random() * 88}%`
-      const starY = `${Math.random() * 75}%`
+    const generateStar = (index: number): Sparkle => {
+      let starX: string
+      let starY: string
+      let scale: number
+
+      if (layout === "ring") {
+        // Distribute sparkles around the right/top/bottom arc outside the circular disc edge
+        const count = Math.max(1, sparklesCount)
+        const baseDeg = -115 + ((index + 0.5) / count) * 230
+        const angleRad = ((baseDeg + (Math.random() - 0.5) * 26) * Math.PI) / 180
+        const radiusPct = 58 + Math.random() * 20
+        const cx = 50 + Math.cos(angleRad) * radiusPct
+        const cy = 50 + Math.sin(angleRad) * radiusPct
+        starX = `calc(${cx.toFixed(1)}% - 9px)`
+        starY = `calc(${cy.toFixed(1)}% - 9px)`
+        scale = Math.random() * 0.5 + 0.45
+      } else {
+        starX = `${Math.random() * 88}%`
+        starY = `${Math.random() * 75}%`
+        scale = Math.random() * 0.7 + 0.4
+      }
+
       const color = Math.random() > 0.5 ? colors.first : colors.second
       const delay = Math.random() * 1.8
-      const scale = Math.random() * 0.7 + 0.4
       const lifespan = Math.random() * 10 + 5
-      const id = `${starX}-${starY}-${Math.random()}-${Date.now()}`
+      const id = `${index}-${starX}-${starY}-${Math.random()}-${Date.now()}`
       return { id, x: starX, y: starY, color, delay, scale, lifespan }
     }
 
     const initializeStars = () => {
-      const newSparkles = Array.from({ length: sparklesCount }, generateStar)
+      const newSparkles = Array.from({ length: sparklesCount }, (_, index) => generateStar(index))
       setSparkles(newSparkles)
     }
 
     const updateStars = () => {
       setSparkles((currentSparkles) =>
-        currentSparkles.map((star) => {
+        currentSparkles.map((star, index) => {
           if (star.lifespan <= 0) {
-            return generateStar()
+            return generateStar(index)
           } else {
             return { ...star, lifespan: star.lifespan - 0.1 }
           }
@@ -91,7 +111,7 @@ export const SparklesText: React.FC<SparklesTextProps> = ({
     const interval = setInterval(updateStars, 120)
 
     return () => clearInterval(interval)
-  }, [colors.first, colors.second, sparklesCount])
+  }, [colors.first, colors.second, sparklesCount, layout])
 
   return (
     <span

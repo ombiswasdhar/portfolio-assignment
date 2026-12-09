@@ -13,14 +13,15 @@ import {
 } from 'lucide-react'
 import { useMusic } from '../context/MusicContext'
 import sunflowerCover from '/sunflower_cover.jpg'
+import SparklesText from './ui/sparkles-text'
 
 const SUNFLOWER_COVER_URL =
   'https://a5.mzstatic.com/us/r1000/0/Music125/v4/4b/30/2c/4b302cb6-7a14-5464-4e97-0577e9d0be49/18UMGIM82277.rgb.jpg'
 
 const DESKTOP_AUTO_HIDE_MS = 2500
 
-function VinylDisc({ track, isPlaying, isLightBackground }) {
-  return (
+function VinylDisc({ track, isPlaying, isLightBackground, sparkles = false }) {
+  const discContent = (
     <>
       <div
         className={`w-full h-full rounded-full overflow-hidden relative border ${
@@ -72,6 +73,23 @@ function VinylDisc({ track, isPlaying, isLightBackground }) {
         </span>
       )}
     </>
+  )
+
+  if (!sparkles) return discContent
+
+  return (
+    <SparklesText
+      layout="ring"
+      sparklesCount={5}
+      colors={
+        isLightBackground
+          ? { first: '#DE2020', second: '#FF758F' }
+          : { first: '#FFFFFF', second: '#FFA8A8' }
+      }
+      className="w-full h-full"
+    >
+      <div className="w-10 h-10 relative">{discContent}</div>
+    </SparklesText>
   )
 }
 
@@ -458,7 +476,12 @@ export default function MusicPlayer() {
           }`}
         >
           <div className="relative w-10 h-10 shrink-0 active:scale-90 transition-transform">
-            <VinylDisc track={track} isPlaying={isPlaying} isLightBackground={isLightBackground} />
+            <VinylDisc
+              track={track}
+              isPlaying={isPlaying}
+              isLightBackground={isLightBackground}
+              sparkles={isPastHero && !isDesktopSidebarOpen}
+            />
           </div>
         </div>
 
@@ -527,7 +550,12 @@ export default function MusicPlayer() {
               tabIndex={0}
               aria-label={isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
             >
-              <VinylDisc track={track} isPlaying={isPlaying} isLightBackground={isLightBackground} />
+              <VinylDisc
+                track={track}
+                isPlaying={isPlaying}
+                isLightBackground={isLightBackground}
+                sparkles={isPastHero && isDesktopSidebarOpen}
+              />
             </div>
 
             {/* (2) Track Details & Animated Equalizer */}
