@@ -253,7 +253,6 @@ export default function Nav() {
                 Om Biswas
               </span>
             </div>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#DE2020] animate-pulse hidden sm:inline-block ml-auto shadow-[0_0_8px_#DE2020] group-hover:scale-125 group-hover:shadow-[0_0_12px_#DE2020] transition-all duration-300" />
           </Link>
 
           {/* Desktop Cells 2-5: Middle Navigation Links (About, Work, Skills, CV) */}
