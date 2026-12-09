@@ -10,16 +10,10 @@ const INITIAL_UPDATES = [
     targetId: 'work',
   },
   {
-    id: 'sketchbook-deck',
-    title: 'Digital Sketchbook',
-    subtitle: '87 spreads & custom sticker deck',
-    targetId: 'sketchbook',
-  },
-  {
-    id: 'cv-updated',
-    title: 'SID Nagpur • B.Des',
-    subtitle: 'Open for UI/UX & Product roles',
-    targetId: 'cv',
+    id: 'sharvari-ngo',
+    title: 'Sharvari NGO Website',
+    subtitle: '6-page live platform redesign in Nagpur',
+    targetId: 'work',
   },
 ]
 
