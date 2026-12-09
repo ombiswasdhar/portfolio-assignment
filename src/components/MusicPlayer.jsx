@@ -130,6 +130,7 @@ export default function MusicPlayer() {
   const [isLightBackground, setIsLightBackground] = useState(false)
   const [scrollY, setScrollY] = useState(0)
   const [isPastHero, setIsPastHero] = useState(false)
+  const [isFooterTooClose, setIsFooterTooClose] = useState(false)
   const [showVolumeSlider, setShowVolumeSlider] = useState(false)
   const [showAppleMusic, setShowAppleMusic] = useState(false)
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false)
@@ -260,14 +261,19 @@ export default function MusicPlayer() {
         setShowAppleMusic(false)
       }
 
-      // Keep the desktop side disc slightly higher and lift it smoothly above the footer so it never covers footer text
+      // Keep the desktop side disc well above the footer; retract left if viewport is too short above footer
       const isDesktop = window.innerWidth >= 768
-      let desktopCenterY = window.innerHeight * 0.42
+      let desktopCenterY = window.innerHeight * 0.36
+      let footerTooClose = false
       const footerEl = document.getElementById('footer')
       if (isDesktop && footerEl) {
         const footerTop = footerEl.getBoundingClientRect().top
-        desktopCenterY = Math.min(desktopCenterY, Math.max(96, footerTop - 42))
+        if (footerTop < 148) {
+          footerTooClose = true
+        }
+        desktopCenterY = Math.min(desktopCenterY, Math.max(88, footerTop - 68))
       }
+      setIsFooterTooClose((curr) => (curr === footerTooClose ? curr : footerTooClose))
       if (desktopDockRef.current && isDesktop) {
         desktopDockRef.current.style.top = `${desktopCenterY}px`
       }
@@ -300,10 +306,17 @@ export default function MusicPlayer() {
     window.addEventListener('scroll', onScrollOrResize, { passive: true })
     window.addEventListener('resize', onScrollOrResize, { passive: true })
 
+    let ro = null
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(onScrollOrResize)
+      ro.observe(document.documentElement)
+    }
+
     return () => {
       if (animationFrameId) window.cancelAnimationFrame(animationFrameId)
       window.removeEventListener('scroll', onScrollOrResize)
       window.removeEventListener('resize', onScrollOrResize)
+      if (ro) ro.disconnect()
     }
   }, [location.pathname])
 
@@ -454,8 +467,8 @@ export default function MusicPlayer() {
       {/* ========================================================================= */}
       <div
         ref={desktopDockRef}
-        className={`hidden md:flex fixed left-0 top-[42%] -translate-y-1/2 z-50 select-none items-center pointer-events-none transition-[transform,translate,opacity] duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
-          isPastHero
+        className={`hidden md:flex fixed left-0 top-[36%] -translate-y-1/2 z-50 select-none items-center pointer-events-none transition-[transform,translate,opacity] duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
+          isPastHero && !isFooterTooClose
             ? 'translate-x-0 opacity-100'
             : '-translate-x-full opacity-0'
         }`}
