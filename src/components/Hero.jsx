@@ -11,6 +11,7 @@ import barcode from '../assets/hero/barcode.png'
 import arrowLogo from '../assets/hero/arrowLogo_rendered.png'
 import HeroCD from './HeroCD'
 import ClickToPlayBadge from './ClickToPlayBadge'
+import HeroNotificationWidget from './HeroNotificationWidget'
 
 export default function Hero() {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
@@ -159,14 +160,17 @@ export default function Hero() {
         <h1 className="sr-only">OMİs Brain — Om Biswas Portfolio | Visual &amp; Product Designer</h1>
         
         {/* ================= TOP ROW ================= */}
-        {/* 2026 - Akira Expanded font */}
+        {/* 2026 + Top-Left Interactive Notification Bell */}
         <div
-          className="absolute left-4 sm:left-6 md:left-[2.29%] top-3 sm:top-4 md:top-[3%] z-20 flex items-center"
-          title="Year 2026"
+          className="absolute left-4 sm:left-6 md:left-[2.29%] top-3 sm:top-4 md:top-[3%] z-40 flex items-center gap-2.5 sm:gap-3.5"
         >
-          <span className="font-akira font-black text-lg sm:text-2xl md:text-[28px] leading-none tracking-[0.08em] text-white">
+          <span
+            className="font-akira font-black text-lg sm:text-2xl md:text-[28px] leading-none tracking-[0.08em] text-white"
+            title="Year 2026"
+          >
             2026
           </span>
+          <HeroNotificationWidget />
         </div>
 
         {/* brain - Handwritten cursive script */}
