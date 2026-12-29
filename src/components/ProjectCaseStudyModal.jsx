@@ -239,6 +239,8 @@ export default function ProjectCaseStudyModal({
   return (
     <div
       ref={scrollContainerRef}
+      data-theme="light"
+      data-project-modal="true"
       className="fixed inset-0 z-[100] w-full h-full text-neutral-900 flex flex-col overflow-y-auto overflow-x-hidden selection:bg-[#E84A4A] selection:text-white"
       style={{
         backgroundColor: theme.baseBg,
@@ -266,7 +268,10 @@ export default function ProjectCaseStudyModal({
       />
 
       {/* TOP FLOATING CONTROLS BAR (FROSTED GLASS LIGHT DESIGN) */}
-      <div className="sticky top-0 z-50 w-full px-4 sm:px-8 lg:px-14 py-3 bg-white/80 backdrop-blur-xl border-b border-black/10 flex items-center justify-between shadow-[0_2px_15px_rgba(0,0,0,0.03)] gap-3 flex-wrap">
+      <div
+        data-project-modal-header="true"
+        className="sticky top-0 z-50 w-full px-4 sm:px-8 lg:px-14 py-3 bg-white/80 backdrop-blur-xl border-b border-black/10 flex items-center justify-between shadow-[0_2px_15px_rgba(0,0,0,0.03)] gap-3 flex-wrap"
+      >
         <button
           onClick={handleCloseSafely}
           type="button"
@@ -367,7 +372,7 @@ export default function ProjectCaseStudyModal({
           </div>
         </div>
       ) : (
-        <div className="relative z-10 w-full max-w-[1700px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 lg:py-16">
+        <div className="relative z-10 w-full max-w-[1700px] mx-auto px-4 sm:px-8 md:px-14 py-6 sm:py-10 lg:py-16">
         <div className="grid grid-cols-12 gap-8 lg:gap-14 items-start">
           
           {/* ============================================================= */}

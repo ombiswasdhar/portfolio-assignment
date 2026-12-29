@@ -1054,12 +1054,10 @@ html[data-perf-tier="low"] .blur-\[180px\] {
 }
 
 /* =========================================================================
-   PROJECT MODAL OPEN STATE: DEFENSIVELY HIDE FIXED NAV & MUSIC NOTCH
+   PROJECT MODAL OPEN STATE: DEFENSIVELY HIDE FIXED NAV (KEEP MUSIC PLAYER)
    ========================================================================= */
 body[data-modal-open="true"] header[aria-label="Editorial Top Navigation Bar"],
-body[data-modal-open="true"] nav[aria-label="Mobile Navigation Dock"],
-body[data-modal-open="true"] div[aria-label="Mobile Music Player Notch"],
-body[data-modal-open="true"] div[aria-label="Desktop Vertical Music Player Notch"] {
+body[data-modal-open="true"] nav[aria-label="Mobile Navigation Dock"] {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;

@@ -175,6 +175,7 @@ export default function PlayStaplesStoreView({
   return (
     <div
       ref={topScrollRef}
+      data-theme="light"
       className={`relative w-full min-h-screen bg-white text-neutral-900 selection:bg-black selection:text-white font-sans ${
         isEmbedded ? 'rounded-2xl overflow-y-auto max-h-[88vh]' : ''
       }`}

@@ -131,6 +131,8 @@ export default function MusicPlayer() {
   const [scrollY, setScrollY] = useState(0)
   const [isPastHero, setIsPastHero] = useState(false)
   const [isFooterTooClose, setIsFooterTooClose] = useState(false)
+  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false)
+  const [mobileModalTop, setMobileModalTop] = useState(64)
   const [showVolumeSlider, setShowVolumeSlider] = useState(false)
   const [showAppleMusic, setShowAppleMusic] = useState(false)
   const [isDesktopSidebarOpen, setIsDesktopSidebarOpen] = useState(false)
@@ -242,8 +244,13 @@ export default function MusicPlayer() {
       const scroll = window.scrollY
       setScrollY(scroll)
 
-      let pastHero = scroll > 380
-      if (location.pathname !== '/') {
+      const projectModalEl = document.querySelector('[data-project-modal="true"]')
+      const modalOpen =
+        Boolean(projectModalEl) || document.body.getAttribute('data-modal-open') === 'true'
+      setIsProjectModalOpen((curr) => (curr === modalOpen ? curr : modalOpen))
+
+      let pastHero = modalOpen || scroll > 380
+      if (modalOpen || location.pathname !== '/') {
         pastHero = true
       } else {
         const heroEl = document.getElementById('hero') || document.querySelector('section')
@@ -263,10 +270,13 @@ export default function MusicPlayer() {
 
       // Keep the desktop side disc well above the footer; retract left if viewport is too short above footer
       const isDesktop = window.innerWidth >= 768
+      const projectModalOpen =
+        Boolean(document.querySelector('[data-project-modal="true"]')) ||
+        document.body.getAttribute('data-modal-open') === 'true'
       let desktopCenterY = window.innerHeight * 0.36
       let footerTooClose = false
       const footerEl = document.getElementById('footer')
-      if (isDesktop && footerEl) {
+      if (!projectModalOpen && isDesktop && footerEl) {
         const footerTop = footerEl.getBoundingClientRect().top
         if (footerTop < 148) {
           footerTooClose = true
@@ -276,6 +286,13 @@ export default function MusicPlayer() {
       setIsFooterTooClose((curr) => (curr === footerTooClose ? curr : footerTooClose))
       if (desktopDockRef.current && isDesktop) {
         desktopDockRef.current.style.top = `${desktopCenterY}px`
+      }
+      if (!isDesktop && projectModalOpen) {
+        const modalHeaderEl = document.querySelector('[data-project-modal-header="true"]')
+        const nextMobileTop = modalHeaderEl
+          ? Math.max(52, Math.round(modalHeaderEl.getBoundingClientRect().bottom) - 1)
+          : 64
+        setMobileModalTop((curr) => (curr === nextMobileTop ? curr : nextMobileTop))
       }
 
       // Dynamic Background Detection: probe whether notch is over a light background
@@ -312,13 +329,23 @@ export default function MusicPlayer() {
       ro.observe(document.documentElement)
     }
 
+    let mo = null
+    if (typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(onScrollOrResize)
+      mo.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['data-modal-open'],
+      })
+    }
+
     return () => {
       if (animationFrameId) window.cancelAnimationFrame(animationFrameId)
       window.removeEventListener('scroll', onScrollOrResize)
       window.removeEventListener('resize', onScrollOrResize)
       if (ro) ro.disconnect()
+      if (mo) mo.disconnect()
     }
-  }, [location.pathname])
+  }, [location.pathname, location.search])
 
   const formatTime = (secs) => {
     if (!secs || isNaN(secs)) return '0:00'
@@ -336,12 +363,16 @@ export default function MusicPlayer() {
       {/* Inspired by Apple Dynamic Island & user reference pin: https://pin.it/2rGTJh73E */}
       {/* ========================================================================= */}
       <div
-        className={`fixed left-1/2 -translate-x-1/2 z-50 md:hidden select-none pointer-events-none transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
+        className={`fixed left-1/2 -translate-x-1/2 z-[110] md:hidden select-none pointer-events-none transition-all duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
           isPastHero
             ? 'translate-y-0 opacity-100'
             : '-translate-y-full opacity-0'
         }`}
-        style={{ top: isContactPage ? '84px' : '48px', width: '312px', height: '56px' }}
+        style={{
+          top: isProjectModalOpen ? `${mobileModalTop}px` : isContactPage ? '84px' : '48px',
+          width: '312px',
+          height: '56px',
+        }}
         role="region"
         aria-label="Mobile Music Player Notch"
       >
@@ -467,7 +498,7 @@ export default function MusicPlayer() {
       {/* ========================================================================= */}
       <div
         ref={desktopDockRef}
-        className={`hidden md:flex fixed left-0 top-[36%] -translate-y-1/2 z-50 select-none items-center pointer-events-none transition-[transform,translate,opacity] duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
+        className={`hidden md:flex fixed left-0 top-[36%] -translate-y-1/2 z-[110] select-none items-center pointer-events-none transition-[transform,translate,opacity] duration-500 cubic-bezier(0.16, 1, 0.3, 1) ${
           isPastHero && !isFooterTooClose
             ? 'translate-x-0 opacity-100'
             : '-translate-x-full opacity-0'
