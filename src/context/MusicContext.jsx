@@ -569,15 +569,11 @@ export function MusicProvider({ children }) {
       {isAutoplayBlocked && !isPlaying && !userPausedRef.current && (
         <div
           onClick={togglePlay}
-          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2 rounded-full bg-black/90 text-white backdrop-blur-xl border border-white/20 shadow-[0_10px_30px_rgba(0,0,0,0.5)] cursor-pointer hover:scale-105 active:scale-95 transition-all animate-bounce select-none pointer-events-auto"
+          className="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center px-4 py-2 rounded-full bg-black/90 text-white backdrop-blur-xl border border-white/20 shadow-[0_10px_30px_rgba(0,0,0,0.5)] cursor-pointer hover:scale-105 active:scale-95 transition-all animate-bounce select-none pointer-events-auto"
           title="Click to play music"
           role="button"
           tabIndex={0}
         >
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#DE2020] opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#DE2020]" />
-          </span>
           <span className="text-xs font-semibold tracking-wide font-fredoka">
             Click anywhere to play the song ♫
           </span>

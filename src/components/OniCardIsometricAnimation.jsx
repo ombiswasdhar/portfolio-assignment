@@ -241,48 +241,6 @@ export default function OniCardIsometricAnimation({ className = '', isPaused = f
         aria-hidden="true" 
       />
 
-      {/* Top Left: Studio Spec Tag */}
-      <div className="absolute top-3.5 sm:top-4 left-3.5 sm:left-4 pointer-events-none z-20 flex flex-col items-start">
-        <span className="font-fredoka text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-neutral-300 font-medium transition-all duration-300">
-          {activeEdition === 0 ? 'RAW IDENTITY' : 'OM BISWAS'}
-        </span>
-        <span className="font-fredoka text-[7.5px] sm:text-[8.5px] uppercase tracking-[0.12em] text-neutral-400 font-normal transition-all duration-300">
-          {activeEdition === 0 ? 'CONCEPT SPEC' : 'ARTIST IDENTITY'}
-        </span>
-      </div>
-
-      {/* Top Right: Studio Branding */}
-      <div className="absolute top-3.5 sm:top-4 right-3.5 sm:right-4 pointer-events-none text-right z-20">
-        <span className="font-akira font-black text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-white/90 block">
-          ONI STUDIOS
-        </span>
-        <span className="font-fredoka text-[7.5px] sm:text-[8.5px] uppercase tracking-[0.14em] text-[#FF6584] font-semibold block transition-all duration-300">
-          {activeEdition === 0 ? 'EDITION 01 // LILAC' : 'EDITION 02 // 3D FLIP'}
-        </span>
-      </div>
-
-      {/* Bottom Left: Dimensions & Stock Spec */}
-      <div className="absolute bottom-3 sm:bottom-4 left-3.5 sm:left-4 pointer-events-none z-20">
-        <div className="flex flex-col gap-0.5 max-w-[120px] sm:max-w-[150px]">
-          <span className="font-fredoka text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-neutral-400 font-medium">
-            85 x 55mm
-          </span>
-          <span className="font-fredoka text-[7.5px] sm:text-[8.5px] uppercase tracking-[0.12em] text-neutral-500 font-normal truncate transition-all duration-300">
-            {activeEdition === 0 ? '350GSM MATTE SILK' : 'VELVET SOFT-TOUCH'}
-          </span>
-        </div>
-      </div>
-
-      {/* Bottom Right: Season & Edition Tag */}
-      <div className="absolute bottom-3 sm:bottom-4 right-3.5 sm:right-4 pointer-events-none text-right z-20">
-        <span className="font-fredoka text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-neutral-400 block transition-all duration-300">
-          {activeEdition === 0 ? '2ND YEAR // 2026' : 'FEATURED // 2026'}
-        </span>
-        <span className="font-fredoka text-[7.5px] sm:text-[8.5px] uppercase tracking-[0.12em] text-neutral-500 block transition-all duration-300">
-          PRINT PRODUCTION
-        </span>
-      </div>
-
       {/* MAIN STAGE RIG */}
       <div key={animationCycle} className="relative w-full h-full flex items-center justify-center -translate-y-2 sm:-translate-y-3">
         {/* EDITION 01: ISOMETRIC DECK SHUFFLE SHOWCASE */}
